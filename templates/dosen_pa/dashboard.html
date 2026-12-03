@@ -1,0 +1,878 @@
+{% extends "dosen_pa/base_pa.html" %} {% block pa_title %}Dashboard Triage
+Bimbingan{% endblock %} {% block pa_topbar_title %}Dashboard Triage &amp;
+Analitik Bimbingan{% endblock %} {% block pa_content %}
+<div class="space-y-7">
+  <!-- Hero Welcome Pastel Powder Blue + Ilustrasi Imut -->
+  <section
+    class="animate-fade-up relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-powder-100/90 via-white to-lilac-100/80 border border-powder-200/90 shadow-soft"
+  >
+    <div
+      class="pointer-events-none absolute -top-16 -right-14 w-60 h-60 rounded-full bg-powder-200/50 blur-3xl"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-16 left-1/3 w-52 h-52 rounded-full bg-blush-200/35 blur-3xl"
+    ></div>
+
+    <div
+      class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+    >
+      <div class="max-w-2xl">
+        <span
+          class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 text-powder-700 text-xs font-bold border border-powder-200 shadow-sm"
+        >
+          <svg
+            class="w-3.5 h-3.5 text-powder-500 animate-sparkle"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path
+              d="M12 2l2.1 6.2L20.5 10l-6.4 1.8L12 18l-2.1-6.2L3.5 10l6.4-1.8L12 2z"
+            />
+          </svg>
+          Selamat Datang, {{ session.dosen_pa_nama }}
+        </span>
+        <h1
+          class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-3 leading-tight"
+        >
+          Radar Bimbingan Peminatan Skripsi
+        </h1>
+        <p class="text-sm text-plum-700 mt-2 leading-relaxed">
+          Anda membimbing
+          <strong>{{ dash.kpi.total_mhs }} mahasiswa</strong> aktif. Pantau
+          prioritas kasus mendesak, tinjau ringkasan diskusi AI, dan kunci
+          keputusan peminatan final secara terstruktur.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2.5">
+          <a
+            href="{{ url_for('dosen_pa_bimbingan', status='menunggu_review') }}"
+            class="btn-bouncy min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-powder-500 to-powder-600 hover:from-powder-600 hover:to-powder-700 text-white text-xs font-bold shadow-soft"
+          >
+            <span>Tinjau Antrian ({{ dash.kpi.menunggu_review }})</span>
+            <span>&rarr;</span>
+          </a>
+          <a
+            href="{{ url_for('dosen_pa_bimbingan') }}"
+            class="btn-bouncy min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/95 hover:bg-white text-plum-900 text-xs font-bold border border-cream-300 shadow-sm"
+          >
+            <span>Semua Mahasiswa Bimbingan</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Ilustrasi SVG Imut Custom Dosen PA (Clipboard + Checklist + Toga Pastel) -->
+      <div class="hidden md:block shrink-0 animate-pa-float" aria-hidden="true">
+        <svg class="w-44 h-36" viewBox="0 0 190 150" fill="none">
+          <ellipse
+            cx="95"
+            cy="135"
+            rx="64"
+            ry="10"
+            fill="#CBE4FF"
+            fill-opacity="0.55"
+          />
+          <rect
+            x="44"
+            y="28"
+            width="102"
+            height="98"
+            rx="22"
+            fill="#FFFFFF"
+            stroke="#CBE4FF"
+            stroke-width="2.2"
+          />
+          <rect x="74" y="18" width="42" height="18" rx="9" fill="#4B90E8" />
+          <circle cx="95" cy="27" r="3" fill="#FFFFFF" />
+          <!-- Checklist Items -->
+          <circle cx="64" cy="56" r="7" fill="#D6F8EA" />
+          <path
+            d="M61 56L63.2 58.3L67.5 53.8"
+            stroke="#248A6B"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <rect x="78" y="52" width="52" height="7" rx="3.5" fill="#E6F2FF" />
+
+          <circle cx="64" cy="80" r="7" fill="#FADAE8" />
+          <path
+            d="M64 76.5V80.5M64 83.2H64.01"
+            stroke="#D95B8A"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <rect x="78" y="76" width="44" height="7" rx="3.5" fill="#FDF1F6" />
+
+          <circle cx="64" cy="104" r="7" fill="#E6DCFA" />
+          <path
+            d="M61 104L63.2 106.3L67.5 101.8"
+            stroke="#7D5EC9"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <rect x="78" y="100" width="48" height="7" rx="3.5" fill="#F4F0FD" />
+
+          <!-- Sparkles -->
+          <path
+            class="animate-sparkle"
+            d="M26 42L28.5 48L34.5 50.5L28.5 53L26 59L23.5 53L17.5 50.5L23.5 48L26 42Z"
+            fill="#4B90E8"
+          />
+          <path
+            class="animate-sparkle"
+            style="animation-delay: 0.9s"
+            d="M166 36L168 41L173 43L168 45L166 50L164 45L159 43L164 41L166 36Z"
+            fill="#D95B8A"
+          />
+          <circle cx="164" cy="104" r="5" fill="#FDDACA" />
+          <circle cx="26" cy="96" r="4" fill="#CFC0F4" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 KARTU TRIAGE PRIORITAS -->
+  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <!-- Triage 1: Butuh Validasi Mendesak -->
+    <a
+      href="{{ url_for('dosen_pa_bimbingan', filter_mendesak='1') }}"
+      class="animate-fade-up stagger-1 card-hover bg-white rounded-3xl border {{ 'border-blush-300 bg-blush-50/30' if dash.kpi.mendesak > 0 else 'border-cream-300' }} p-5 flex flex-col justify-between shadow-sm"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <p
+          class="text-[11px] font-bold uppercase tracking-wider text-blush-600"
+        >
+          Kasus Mendesak
+        </p>
+        <span
+          class="w-10 h-10 rounded-2xl bg-blush-50 text-blush-500 border border-blush-200 inline-flex items-center justify-center {{ 'animate-pa-glow' if dash.kpi.mendesak > 0 }}"
+        >
+          <svg
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+            />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-3 flex items-baseline justify-between">
+        <span class="font-display text-3xl font-bold text-blush-600"
+          >{{ dash.kpi.mendesak }}</span
+        >
+        <span class="text-xs font-bold text-blush-600">Tindak &rarr;</span>
+      </div>
+      <p class="text-xs text-plum-500 mt-1.5">
+        P7 IPK / P6 Konflik / Transisi belum final
+      </p>
+    </a>
+
+    <!-- Triage 2: Menunggu Review PA -->
+    <a
+      href="{{ url_for('dosen_pa_bimbingan', status='menunggu_review') }}"
+      class="animate-fade-up stagger-2 card-hover bg-white rounded-3xl border border-peach-200 p-5 flex flex-col justify-between shadow-sm"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <p
+          class="text-[11px] font-bold uppercase tracking-wider text-peach-700"
+        >
+          Menunggu Review
+        </p>
+        <span
+          class="w-10 h-10 rounded-2xl bg-peach-50 text-peach-700 border border-peach-200 inline-flex items-center justify-center"
+        >
+          <svg
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-3 flex items-baseline justify-between">
+        <span class="font-display text-3xl font-bold text-peach-700"
+          >{{ dash.kpi.menunggu_review }}</span
+        >
+        <span class="text-xs font-bold text-peach-700">Review &rarr;</span>
+      </div>
+      <p class="text-xs text-plum-500 mt-1.5">
+        Sudah konsultasi, belum diberi respon PA
+      </p>
+    </a>
+
+    <!-- Triage 3: Sudah Disetujui (Final) -->
+    <a
+      href="{{ url_for('dosen_pa_bimbingan', status='disetujui') }}"
+      class="animate-fade-up stagger-3 card-hover bg-white rounded-3xl border border-mint-200 p-5 flex flex-col justify-between shadow-sm"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-mint-700">
+          Disetujui (Final)
+        </p>
+        <span
+          class="w-10 h-10 rounded-2xl bg-mint-50 text-mint-600 border border-mint-200 inline-flex items-center justify-center"
+        >
+          <svg
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-3 flex items-baseline justify-between">
+        <span class="font-display text-3xl font-bold text-mint-700"
+          >{{ dash.kpi.disetujui }}</span
+        >
+        <span class="text-xs font-bold text-mint-700"
+          >{{ dash.kpi.persen_selesai }}% tuntas</span
+        >
+      </div>
+      <p class="text-xs text-plum-500 mt-1.5">
+        Arah peminatan sudah dikunci PA
+      </p>
+    </a>
+
+    <!-- Triage 4: Belum Pernah Konsultasi -->
+    <a
+      href="{{ url_for('dosen_pa_bimbingan', status='belum_konsultasi') }}"
+      class="animate-fade-up stagger-4 card-hover bg-white rounded-3xl border border-lilac-200 p-5 flex flex-col justify-between shadow-sm"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <p
+          class="text-[11px] font-bold uppercase tracking-wider text-lilac-700"
+        >
+          Belum Konsultasi
+        </p>
+        <span
+          class="w-10 h-10 rounded-2xl bg-lilac-50 text-lilac-600 border border-lilac-200 inline-flex items-center justify-center"
+        >
+          <svg
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="17" y1="8" x2="23" y2="8" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-3 flex items-baseline justify-between">
+        <span class="font-display text-3xl font-bold text-lilac-700"
+          >{{ dash.kpi.belum_konsultasi }}</span
+        >
+        <span class="text-xs font-bold text-lilac-700">Cek &rarr;</span>
+      </div>
+      <p class="text-xs text-plum-500 mt-1.5">
+        Perlu diingatkan mengisi SIPEMINATAN
+      </p>
+    </a>
+  </div>
+
+  <!-- BARIS ANALITIK: 2 GRAFIK PROFESIONAL BERDAMPINGAN -->
+  <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+    <!-- GRAFIK 1 (7 Kolom): Sebaran Arah Peminatan Anak Bimbingan -->
+    <section
+      class="animate-fade-up stagger-5 lg:col-span-7 bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-soft flex flex-col"
+    >
+      <div
+        class="flex flex-wrap items-start justify-between gap-3 pb-5 mb-5 border-b border-cream-200"
+      >
+        <div>
+          <span
+            class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-powder-700"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-powder-500"></span>
+            Grafik 01 &middot; Pemetaan Bimbingan
+          </span>
+          <h2
+            class="font-display font-bold text-lg sm:text-xl text-plum-900 mt-1"
+          >
+            Sebaran Arah Peminatan Mahasiswa Anda
+          </h2>
+          <p class="text-xs text-plum-500 mt-0.5">
+            Distribusi peminatan final (atau hasil konsultasi terbaru) dari
+            seluruh anak bimbingan yang sudah berkonsultasi.
+          </p>
+        </div>
+        {% if dash.dist_peminatan %}
+        <div
+          class="px-3.5 py-2 rounded-2xl bg-powder-50 border border-powder-200 text-right shrink-0"
+        >
+          <p
+            class="text-[10px] font-bold uppercase tracking-wider text-powder-700"
+          >
+            Terbanyak
+          </p>
+          <p
+            class="text-xs font-bold text-plum-900 mt-0.5 max-w-[170px] truncate"
+            title="{{ dash.dist_peminatan[0].label }}"
+          >
+            {{ dash.dist_peminatan[0].label }}
+          </p>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if dash.dist_peminatan %}
+      <div
+        id="wrapChartPaPeminatan"
+        class="relative flex-1 min-h-[250px] w-full"
+      >
+        <canvas id="chartPaPeminatan"></canvas>
+      </div>
+      <div
+        class="mt-4 pt-3.5 border-t border-cream-200 flex items-center justify-between text-[11px] text-plum-500"
+      >
+        <span
+          >Data otomatis diperbarui saat Anda menetapkan peminatan final.</span
+        >
+        <span class="font-semibold text-plum-700"
+          >{{ dash.kpi.sudah_konsultasi }} mahasiswa terpetakan</span
+        >
+      </div>
+      {% else %}
+      <div
+        class="flex-1 min-h-[250px] flex flex-col items-center justify-center text-center border-2 border-dashed border-powder-200 rounded-2xl p-8 bg-powder-50/40"
+      >
+        <svg
+          class="w-16 h-16 mb-3 animate-pa-float"
+          viewBox="0 0 64 64"
+          fill="none"
+        >
+          <rect x="8" y="34" width="11" height="22" rx="5" fill="#CBE4FF" />
+          <rect x="26" y="22" width="11" height="34" rx="5" fill="#E6DCFA" />
+          <rect x="44" y="12" width="11" height="44" rx="5" fill="#FADAE8" />
+        </svg>
+        <p class="font-display font-bold text-sm text-plum-900">
+          Belum Ada Anak Bimbingan yang Konsultasi
+        </p>
+        <p class="text-xs text-plum-500 mt-1 max-w-xs">
+          Grafik akan tampil otomatis begitu mahasiswa bimbingan Anda mulai
+          mengisi SIPEMINATAN.
+        </p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- GRAFIK 2 (5 Kolom): Progres Status Bimbingan PA (Doughnut) -->
+    <section
+      class="animate-fade-up stagger-6 lg:col-span-5 bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-soft flex flex-col"
+    >
+      <div class="pb-5 mb-5 border-b border-cream-200">
+        <span
+          class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-lilac-600"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-lilac-500"></span>
+          Grafik 02 &middot; Progres Validasi
+        </span>
+        <h2
+          class="font-display font-bold text-lg sm:text-xl text-plum-900 mt-1"
+        >
+          Status Tindak Lanjut Bimbingan
+        </h2>
+        <p class="text-xs text-plum-500 mt-0.5">
+          Komposisi progres bimbingan dari total {{ dash.kpi.total_mhs }}
+          mahasiswa bimbingan Anda.
+        </p>
+      </div>
+
+      {% if dash.kpi.total_mhs > 0 %}
+      <div
+        class="relative mx-auto w-full max-w-[220px] h-[210px] flex items-center justify-center my-1"
+      >
+        <canvas id="chartPaStatus"></canvas>
+        <div
+          class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"
+        >
+          <span
+            class="font-display text-3xl font-bold text-plum-900 leading-none"
+            >{{ dash.kpi.persen_selesai }}%</span
+          >
+          <span class="text-[11px] font-semibold text-mint-700 mt-1"
+            >Final / Clear</span
+          >
+        </div>
+      </div>
+
+      <div
+        id="legendPaStatus"
+        class="grid grid-cols-2 gap-2 mt-5 pt-4 border-t border-cream-200"
+      ></div>
+      {% else %}
+      <div
+        class="flex-1 min-h-[250px] flex flex-col items-center justify-center text-center border-2 border-dashed border-cream-300 rounded-2xl p-8 bg-cream-50"
+      >
+        <p class="font-display font-bold text-sm text-plum-900">
+          Belum Ada Mahasiswa Di-Plot
+        </p>
+        <p class="text-xs text-plum-500 mt-1 max-w-xs">
+          Hubungi Admin Prodi untuk mem-plotting daftar mahasiswa bimbingan ke
+          akun Anda.
+        </p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- ANTRIAN PRIORITAS & PENGINGAT BELUM KONSULTASI -->
+  <div class="grid lg:grid-cols-12 gap-6">
+    <!-- Antrian Prioritas (8 Kolom) -->
+    <section
+      class="animate-fade-up lg:col-span-8 bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft"
+    >
+      <div
+        class="px-6 py-5 border-b border-cream-200 flex items-center justify-between gap-3"
+      >
+        <div>
+          <h2 class="font-display font-bold text-lg text-plum-900">
+            Antrian Prioritas Tindak Lanjut
+          </h2>
+          <p class="text-xs text-plum-500 mt-0.5">
+            Diurutkan otomatis dari kasus IPK/Konflik paling mendesak hingga
+            menunggu review.
+          </p>
+        </div>
+        <a
+          href="{{ url_for('dosen_pa_bimbingan') }}"
+          class="btn-bouncy px-3.5 py-2 rounded-xl bg-powder-50 hover:bg-powder-500 text-powder-700 hover:text-white border border-powder-200 text-xs font-bold transition shrink-0"
+        >
+          Lihat Semua &rarr;
+        </a>
+      </div>
+
+      {% if dash.antrian_prioritas %}
+      <div class="p-5 grid sm:grid-cols-2 gap-4">
+        {% for m in dash.antrian_prioritas %}
+        <article
+          class="card-hover rounded-2xl border {{ 'border-blush-200 bg-blush-50/30' if m.is_mendesak else 'border-cream-300 bg-cream-50/50' }} hover:bg-white p-4 flex flex-col justify-between gap-3"
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p
+                  class="font-display font-bold text-sm text-plum-900 truncate"
+                >
+                  {{ m.nama_lengkap }}
+                </p>
+                <p class="text-[11px] font-mono text-plum-500">
+                  {{ m.nim }} &middot; Angk {{ m.angkatan }} &middot; Smt {{
+                  m.semester }}
+                </p>
+              </div>
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ m.status_badge }}"
+              >
+                {{ m.status_singkat }}
+              </span>
+            </div>
+
+            <div
+              class="rounded-xl bg-white border border-cream-200 p-2.5 text-xs space-y-1"
+            >
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-plum-500">IPK Kumulatif</span>
+                <strong
+                  class="{{ 'text-blush-600' if m.ipk < 2.75 else 'text-plum-900' }}"
+                  >{{ "%.2f"|format(m.ipk) }}</strong
+                >
+              </div>
+              <p class="font-bold text-plum-900 leading-snug">
+                {{ m.hasil_keputusan }}
+              </p>
+              {% if m.jumlah_pesan > 0 %}
+              <p class="text-[10.5px] text-lilac-700 font-semibold">
+                Ada {{ m.jumlah_pesan }} pesan diskusi chatbot AI
+              </p>
+              {% endif %}
+            </div>
+          </div>
+
+          <a
+            href="{{ url_for('dosen_pa_detail', mhs_id=m.mahasiswa_id) }}"
+            class="btn-bouncy min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-powder-50 hover:bg-powder-500 text-powder-700 hover:text-white border border-powder-200 text-xs font-bold transition"
+          >
+            <span>Buka Lembar Bimbingan</span>
+            <span>&rarr;</span>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-10 text-center">
+        <p class="font-display font-bold text-base text-mint-700">
+          Semua Antrian Sudah Beres!
+        </p>
+        <p class="text-xs text-plum-500 mt-1">
+          Tidak ada mahasiswa bimbingan yang menunggu review atau dalam status
+          mendesak.
+        </p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Daftar Belum Konsultasi (4 Kolom) -->
+    <section
+      class="animate-fade-up lg:col-span-4 bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft flex flex-col"
+    >
+      <div class="px-5 py-5 border-b border-cream-200 bg-lilac-50/40">
+        <h2 class="font-display font-bold text-base text-plum-900">
+          Belum Mengisi Konsultasi
+        </h2>
+        <p class="text-xs text-plum-500 mt-0.5">
+          {{ dash.belum_konsultasi_list|length }} mahasiswa perlu diingatkan.
+        </p>
+      </div>
+
+      {% if dash.belum_konsultasi_list %}
+      <div
+        class="divide-y divide-cream-200 max-h-[360px] overflow-y-auto flex-1"
+      >
+        {% for b in dash.belum_konsultasi_list %}
+        <div
+          class="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-lilac-50/40 transition"
+        >
+          <div class="min-w-0">
+            <p class="font-bold text-xs text-plum-900 truncate">
+              {{ b.nama_lengkap }}
+            </p>
+            <p class="text-[11px] font-mono text-plum-500">
+              {{ b.nim }} &middot; Angk {{ b.angkatan }} &middot; Smt {{
+              b.semester }}
+            </p>
+          </div>
+          <span
+            class="px-2 py-0.5 rounded-full bg-lilac-100 text-lilac-700 text-[10px] font-bold shrink-0"
+            >Belum</span
+          >
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div
+        class="p-8 text-center flex-1 flex flex-col items-center justify-center"
+      >
+        <p class="font-display font-bold text-sm text-mint-700">
+          100% Sudah Konsultasi!
+        </p>
+        <p class="text-xs text-plum-500 mt-1">
+          Seluruh mahasiswa bimbingan Anda telah mengisi SIPEMINATAN.
+        </p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<script id="paDistPeminatanJson" type="application/json">
+  {{ dash.dist_peminatan|tojson }}
+</script>
+<script id="paHitungStatusJson" type="application/json">
+  {{ dash.hitung_status|tojson }}
+</script>
+{% endblock %} {% block pa_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const distData = JSON.parse(
+    document.getElementById("paDistPeminatanJson")?.textContent || "[]",
+  );
+  const statusCounts = JSON.parse(
+    document.getElementById("paHitungStatusJson")?.textContent || "{}",
+  );
+
+  // ==========================================================
+  // GRAFIK 1: HORIZONTAL PILL-TRACK BAR (ARAH PEMINATAN)
+  // ==========================================================
+  const c1 = document.getElementById("chartPaPeminatan");
+  if (c1 && distData.length > 0) {
+    const wrap = document.getElementById("wrapChartPaPeminatan");
+    if (wrap) wrap.style.height = Math.max(250, distData.length * 56) + "px";
+
+    const totalAll =
+      distData.reduce((acc, d) => acc + Number(d.jumlah || 0), 0) || 1;
+    const palette = [
+      ["#6EB1FA", "#3575CC"],
+      ["#B59CEB", "#7D5EC9"],
+      ["#E887B0", "#D95B8A"],
+      ["#5BC7A2", "#248A6B"],
+      ["#F9BFA0", "#E38462"],
+      ["#9ECBFF", "#4B90E8"],
+    ];
+
+    function singkatLabel(teks) {
+      const peta = {
+        "Data Analytics & Data Science": ["Data Analytics", "& Data Science"],
+        "Artificial Intelligence & Expert System": [
+          "Artificial Intelligence", "& Expert System",
+        ],
+        "Cloud Computing, Aplikasi Web & SIG": ["Cloud, Web", "& SIG"],
+        "Multimedia & Aplikasi Interaktif": [
+          "Multimedia &",
+          "Aplikasi Interaktif",
+        ],
+        "Tata Kelola & Sistem Informasi Enterprise": [
+          "Tata Kelola &",
+          "SI Enterprise",
+        ],
+        "Konsultasi Dosen PA (Memenuhi >1 Peminatan)": [
+          "Konflik P6",
+          "(>1 Peminatan)",
+        ],
+        "Konsultasi Dosen PA (IPK < 2,75)": ["Prioritas P7", "(IPK < 2,75)"],
+        "Konsultasi Dosen PA (Belum Memenuhi Syarat)": [
+          "Belum Memenuhi",
+          "Syarat",
+        ],
+      };
+      if (peta[teks]) return peta[teks];
+      return teks.length > 22 ? [teks.slice(0, 20), teks.slice(20)] : teks;
+    }
+
+    const trackPlugin = {
+      id: "paTrackLabels",
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        ctx.save();
+        ctx.fillStyle = "#F2F8FF";
+        chart.getDatasetMeta(0).data.forEach((bar) => {
+          const h = bar.height || 22;
+          const y = bar.y - h / 2;
+          const w = chartArea.right - chartArea.left;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(chartArea.left, y, w, h, 10);
+          else ctx.rect(chartArea.left, y, w, h);
+          ctx.fill();
+        });
+        ctx.restore();
+      },
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const vals = chart.data.datasets[0].data;
+        ctx.save();
+        ctx.textBaseline = "middle";
+        chart.getDatasetMeta(0).data.forEach((bar, i) => {
+          const v = Number(vals[i] || 0);
+          const pct = Math.round((v / totalAll) * 100);
+          ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = "#2E1E2B";
+          ctx.fillText(`${v} mhs`, chartArea.right + 12, bar.y - 6);
+          ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = "#8E778A";
+          ctx.fillText(`${pct}%`, chartArea.right + 12, bar.y + 9);
+        });
+        ctx.restore();
+      },
+    };
+
+    new Chart(c1.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: distData.map((d) => d.label),
+        datasets: [
+          {
+            data: distData.map((d) => Number(d.jumlah || 0)),
+            backgroundColor: (context) => {
+              const { ctx, chartArea } = context.chart;
+              const [g1, g2] = palette[context.dataIndex % palette.length];
+              if (!chartArea) return g2;
+              const grad = ctx.createLinearGradient(
+                chartArea.left,
+                0,
+                chartArea.right,
+                0,
+              );
+              grad.addColorStop(0, g1);
+              grad.addColorStop(1, g2);
+              return grad;
+            },
+            borderRadius: 10,
+            borderSkipped: false,
+            barThickness: 24,
+          },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 950, easing: "easeOutQuart" },
+        layout: { padding: { top: 4, bottom: 4, left: 4, right: 72 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#2E1E2B",
+            titleColor: "#FFF9FB",
+            bodyColor: "#CBE4FF",
+            padding: 12,
+            cornerRadius: 14,
+            displayColors: false,
+            callbacks: {
+              label: (ctx) => {
+                const v = Number(ctx.parsed.x || 0);
+                return `${v} mahasiswa (${((v / totalAll) * 100).toFixed(1)}%)`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { display: false },
+            ticks: { display: false },
+          },
+          y: {
+            border: { display: false },
+            grid: { display: false },
+            ticks: {
+              color: "#2E1E2B",
+              padding: 10,
+              font: { family: "Plus Jakarta Sans", size: 11.5, weight: "600" },
+              callback: function (v) {
+                return singkatLabel(this.getLabelForValue(v));
+              },
+            },
+          },
+        },
+      },
+      plugins: [trackPlugin],
+    });
+  }
+
+  // ==========================================================
+  // GRAFIK 2: SCULPTED DOUGHNUT CHART (PROGRES VALIDASI PA)
+  // ==========================================================
+  const c2 = document.getElementById("chartPaStatus");
+  if (c2) {
+    const items = [
+      {
+        key: "disetujui",
+        label: "Disetujui Final",
+        color: "#35A380",
+        bg: "bg-mint-50 border-mint-200",
+        dot: "bg-mint-500",
+      },
+      {
+        key: "dijadwalkan",
+        label: "Dijadwalkan",
+        color: "#4B90E8",
+        bg: "bg-powder-50 border-powder-200",
+        dot: "bg-powder-500",
+      },
+      {
+        key: "perlu_perbaikan",
+        label: "Perbaikan Nilai",
+        color: "#D95B8A",
+        bg: "bg-blush-50 border-blush-200",
+        dot: "bg-blush-500",
+      },
+      {
+        key: "menunggu_review",
+        label: "Menunggu Review",
+        color: "#F4A688",
+        bg: "bg-peach-50 border-peach-200",
+        dot: "bg-peach-400",
+      },
+      {
+        key: "belum_konsultasi",
+        label: "Belum Konsultasi",
+        color: "#B59CEB",
+        bg: "bg-lilac-50 border-lilac-200",
+        dot: "bg-lilac-400",
+      },
+    ];
+
+    const total =
+      items.reduce((acc, it) => acc + Number(statusCounts[it.key] || 0), 0) ||
+      1;
+    const active = items.filter((it) => Number(statusCounts[it.key] || 0) > 0);
+
+    new Chart(c2.getContext("2d"), {
+      type: "doughnut",
+      data: {
+        labels: active.map((it) => it.label),
+        datasets: [
+          {
+            data: active.map((it) => Number(statusCounts[it.key] || 0)),
+            backgroundColor: active.map((it) => it.color),
+            borderColor: "#FFFFFF",
+            borderWidth: 4,
+            borderRadius: 10,
+            hoverOffset: 7,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "72%",
+        animation: { duration: 1000, easing: "easeOutQuart" },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#2E1E2B",
+            titleColor: "#FFF9FB",
+            bodyColor: "#CBE4FF",
+            padding: 12,
+            cornerRadius: 14,
+            displayColors: false,
+            callbacks: {
+              label: (ctx) =>
+                `${ctx.parsed} mahasiswa (${((ctx.parsed / total) * 100).toFixed(1)}%)`,
+            },
+          },
+        },
+      },
+    });
+
+    const grid = document.getElementById("legendPaStatus");
+    if (grid) {
+      grid.innerHTML = items
+        .map((it) => {
+          const v = Number(statusCounts[it.key] || 0);
+          const pct = Math.round((v / total) * 100);
+          return `
+            <div class="rounded-2xl border px-3 py-2.5 ${v > 0 ? it.bg : "bg-cream-50 border-cream-200 opacity-60"}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-plum-900 truncate">
+                  <span class="w-2 h-2 rounded-full ${it.dot} shrink-0"></span>
+                  <span class="truncate">${it.label}</span>
+                </span>
+                <strong class="font-display text-sm text-plum-900">${v}</strong>
+              </div>
+              <p class="text-[10px] text-plum-500 mt-0.5 text-right font-semibold">${pct}%</p>
+            </div>`;
+        })
+        .join("");
+    }
+  }
+</script>
+{% endblock %}

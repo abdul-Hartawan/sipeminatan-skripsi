@@ -1,0 +1,578 @@
+{% extends "dosen_pa/base_pa.html" %}
+{% block pa_title %}Detail Bimbingan {{ detail.mahasiswa.nama_lengkap }}{% endblock %}
+{% block pa_topbar_title %}Detail Bimbingan &amp; Validasi PA{% endblock %}
+
+{% block pa_content %}
+{% set mhs = detail.mahasiswa %}
+{% set sesi = detail.sesi %}
+{% set urutan_mk = [
+  ('matematika_diskrit', 'Matematika Diskrit'),
+  ('algoritma_pemrograman', 'Algoritma & Pemrograman'),
+  ('struktur_data', 'Struktur Data'),
+  ('sistem_basis_data', 'Sistem Basis Data'),
+  ('statistika', 'Statistika & Probabilitas'),
+  ('sistem_operasi', 'Sistem Operasi'),
+  ('apsi', 'Analisis & Perancangan SI (APSI)'),
+  ('pbwb', 'Pemrograman Web Dasar (PBWB)'),
+  ('pbo', 'Pemrograman Berorientasi Objek (PBO)'),
+  ('imk', 'Interaksi Manusia & Komputer (IMK)')
+] %}
+
+<div class="space-y-6">
+  <!-- Header Navigasi & Identitas Mahasiswa -->
+  <section class="animate-fade-up rounded-3xl bg-gradient-to-r from-powder-50 via-white to-lilac-50/70 border border-powder-200 p-5 sm:p-6 shadow-soft">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <a href="{{ url_for('dosen_pa_bimbingan') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-powder-700 hover:underline">
+          &larr; Kembali ke Daftar Mahasiswa Bimbingan
+        </a>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-plum-900 leading-tight">
+            {{ mhs.nama_lengkap }}
+          </h1>
+          <span class="px-3 py-0.5 rounded-full bg-white border border-powder-200 font-mono text-xs font-bold text-powder-700">
+            {{ mhs.nim }}
+          </span>
+        </div>
+        <p class="text-xs text-plum-600">
+          Angkatan <strong>{{ mhs.angkatan or '-' }}</strong> &middot; Semester <strong>{{ mhs.semester }}</strong> &middot; Total <strong>{{ detail.semua_sesi|length }}</strong> sesi konsultasi
+        </p>
+      </div>
+
+      {% if detail.semua_sesi|length > 1 %}
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="selectSesiRiwayat" class="text-xs font-bold text-plum-700 whitespace-nowrap">Pilih Sesi:</label>
+        <select
+          id="selectSesiRiwayat"
+          onchange="if(this.value) window.location.href = this.value"
+          class="min-h-[40px] px-3 py-1.5 rounded-2xl border border-powder-200 bg-white text-xs font-semibold text-plum-900 focus:ring-2 focus:ring-powder-300 focus:outline-none"
+        >
+          {% for s in detail.semua_sesi %}
+          <option
+            value="{{ url_for('dosen_pa_detail', mhs_id=mhs.id, riwayat_id=s.id) }}"
+            {{ 'selected' if sesi and s.id == sesi.id else '' }}
+          >
+            Sesi #{{ detail.semua_sesi|length - loop.index0 }} ({{ s.created_at.strftime('%d %b %Y %H:%M') }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if not sesi %}
+  <!-- State Mahasiswa Belum Pernah Konsultasi -->
+  <section class="animate-fade-up bg-white rounded-3xl border border-cream-300 p-10 text-center shadow-soft">
+    <div class="w-16 h-16 rounded-3xl bg-powder-50 border border-powder-200 text-powder-600 flex items-center justify-center mx-auto mb-4">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+    </div>
+    <h2 class="font-display font-bold text-lg text-plum-900">Belum Melakukan Konsultasi</h2>
+    <p class="text-xs sm:text-sm text-plum-600 mt-1.5 max-w-md mx-auto leading-relaxed">
+      Mahasiswa bimbingan ini belum mengunggah Transkrip Nilai atau mengisi formulir konsultasi di SIPEMINATAN. Formulir validasi akan aktif otomatis setelah konsultasi pertamanya tersimpan.
+    </p>
+  </section>
+
+  {% else %}
+  <!-- Layout 2 Kolom: 7 Kolom Analisis + 5 Kolom Form Keputusan PA -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <!-- KOLOM KIRI (7 KOLOM) -->
+    <div class="lg:col-span-7 space-y-6">
+      <!-- 1. Hasil Sistem Pakar & 4 Indeks Jalur -->
+      <section class="animate-fade-up bg-white rounded-3xl border border-cream-300 p-6 shadow-soft space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-200">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-powder-700">Hasil Sistem Pakar</span>
+            <p class="text-[11px] text-plum-500 mt-0.5">{{ sesi.created_at.strftime('%d %b %Y, %H:%M WIB') }}</p>
+          </div>
+          {% if sesi.trace and sesi.trace.get('aturan_terpicu') %}
+          <div class="flex flex-wrap gap-1.5">
+            {% for k in sesi.trace.aturan_terpicu %}
+            <span class="px-2.5 py-0.5 rounded-lg bg-lilac-100 text-lilac-700 font-mono text-[11px] font-bold">{{ k }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-plum-900 leading-snug">
+          {{ sesi.hasil_keputusan }}
+        </h2>
+
+        {% if sesi.trace and sesi.trace.get('tahap_3_resolusi') %}
+        <p class="text-xs sm:text-sm text-plum-700 leading-relaxed">
+          {{ sesi.trace.tahap_3_resolusi.alasan }}
+        </p>
+        {% endif %}
+
+        <!-- 5 Kotak Metrik: IPK + 4 Jalur Resmi -->
+        <div class="grid grid-cols-5 gap-2 text-center pt-1">
+          <div class="rounded-2xl py-2.5 px-1.5 bg-plum-900 text-white">
+            <span class="block text-[9.5px] font-bold uppercase text-powder-200">IPK</span>
+            <span class="font-display text-sm font-bold mt-0.5 block">{{ "%.2f"|format(sesi.fakta.get('ipk', 0)|float) }}</span>
+          </div>
+          <div class="rounded-2xl py-2.5 px-1.5 bg-blush-50/70 border border-blush-200">
+            <span class="block text-[9.5px] font-bold uppercase text-blush-700">Data</span>
+            <span class="font-display text-sm font-bold text-plum-900 mt-0.5 block">{{ "%.2f"|format(sesi.fakta.get('rata_data', 0)|float) }}</span>
+          </div>
+          <div class="rounded-2xl py-2.5 px-1.5 bg-lilac-50/70 border border-lilac-200">
+            <span class="block text-[9.5px] font-bold uppercase text-lilac-700">AI</span>
+            <span class="font-display text-sm font-bold text-plum-900 mt-0.5 block">{{ "%.2f"|format(sesi.fakta.get('rata_algoritma_ai', 0)|float) }}</span>
+          </div>
+          <div class="rounded-2xl py-2.5 px-1.5 bg-powder-50/80 border border-powder-200">
+            <span class="block text-[9.5px] font-bold uppercase text-powder-700">Web</span>
+            <span class="font-display text-sm font-bold text-plum-900 mt-0.5 block">{{ "%.2f"|format(sesi.fakta.get('rata_rpl_cloud', 0)|float) }}</span>
+          </div>
+          <div class="rounded-2xl py-2.5 px-1.5 bg-peach-50/70 border border-peach-200">
+            <span class="block text-[9.5px] font-bold uppercase text-peach-700">IMK</span>
+            <span class="font-display text-sm font-bold text-plum-900 mt-0.5 block">{{ "%.2f"|format(sesi.fakta.get('nilai_imk', 0)|float) }}</span>
+          </div>
+        </div>
+
+        {% if detail.advisori and detail.advisori.get('aktif') %}
+        <div class="rounded-2xl border {{ 'border-mint-200 bg-mint-50/60' if detail.advisori.mode == 'selaras' else 'border-peach-200 bg-peach-50/70' }} p-4 text-xs space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-plum-900">Info Jalur Semester 5+: {{ detail.advisori.jalur_berjalan }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ 'bg-mint-100 text-mint-700' if detail.advisori.mode == 'selaras' else 'bg-peach-100 text-peach-700' }}">
+              {{ 'Selaras' if detail.advisori.mode == 'selaras' else 'Kurang Cocok / Perlu Transisi' }}
+            </span>
+          </div>
+          <p class="text-plum-700 leading-relaxed">{{ detail.advisori.ringkasan }}</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- 2. Poin Diskusi Prioritas untuk Sesi Bimbingan PA -->
+      {% if detail.poin_diskusi %}
+      <section class="animate-fade-up stagger-1 bg-white rounded-3xl border border-powder-200 p-6 shadow-soft space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-powder-500"></span>
+          <h2 class="font-display font-bold text-base text-plum-900">Poin Diskusi Disarankan Saat Bimbingan</h2>
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm text-plum-700">
+          {% for poin in detail.poin_diskusi %}
+          <li class="flex items-start gap-2.5 rounded-2xl bg-powder-50/60 border border-powder-200/70 px-3.5 py-2.5 leading-relaxed">
+            <span class="w-5 h-5 rounded-full bg-powder-500 text-white font-display font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">{{ loop.index }}</span>
+            <span>{{ poin }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <!-- 3. Micro-Brief AI Percakapan Chatbot Mahasiswa -->
+      <section class="animate-fade-up stagger-2 bg-white rounded-3xl border border-lilac-200 p-6 shadow-soft space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10.5px] font-bold uppercase tracking-wider text-lilac-700">Konteks Chatbot AI</span>
+            <h2 class="font-display font-bold text-base text-plum-900">Ringkasan Diskusi Mahasiswa ({{ detail.jumlah_pesan }} pesan)</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            {% if detail.jumlah_pesan > 0 %}
+            <button
+              type="button"
+              id="btnAnalisisMikroPa"
+              onclick="jalankanAnalisisMikroPa()"
+              class="btn-bouncy min-h-[38px] px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-lilac-500 to-powder-500 hover:from-lilac-600 hover:to-powder-600 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition"
+            >
+              {{ 'Perbarui Ringkasan AI' if detail.ringkasan_chat else 'Buat Ringkasan AI' }}
+            </button>
+            <button
+              type="button"
+              onclick="bukaModalTranskripPa()"
+              class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-300 text-plum-800 text-xs font-bold transition"
+            >
+              Lihat Transkrip
+            </button>
+            {% endif %}
+          </div>
+        </div>
+
+        <div id="notifMikroPa" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-semibold border"></div>
+
+        <div id="boxRingkasanMikroPa" class="text-xs sm:text-sm">
+          {% if detail.jumlah_pesan == 0 %}
+          <p class="text-xs text-plum-500 italic">Mahasiswa belum memulai percakapan dengan Asisten Diskusi AI pada sesi ini.</p>
+          {% elif detail.ringkasan_chat %}
+          <div class="rounded-2xl bg-lilac-50/60 border border-lilac-200 p-4 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-lilac-200 text-lilac-700 text-[11px] font-bold">
+                {{ detail.ringkasan_chat.kategori_kendala }}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ 'bg-blush-100 text-blush-700' if detail.ringkasan_chat.tingkat_urgensi == 'Tinggi' else ('bg-peach-100 text-peach-700' if detail.ringkasan_chat.tingkat_urgensi == 'Sedang' else 'bg-mint-100 text-mint-700') }}">
+                Urgensi: {{ detail.ringkasan_chat.tingkat_urgensi }}
+              </span>
+              {% if detail.status_chat_ai == 'perlu_perbarui' %}
+              <span class="text-[11px] font-semibold text-peach-700">(Ada pesan baru, klik Perbarui Ringkasan)</span>
+              {% endif %}
+            </div>
+            <p class="text-xs sm:text-sm text-plum-800 leading-relaxed">{{ detail.ringkasan_chat.intisari_singkat }}</p>
+            {% if detail.ringkasan_chat.updated_at %}
+            <p class="text-[10.5px] text-plum-500 pt-1 border-t border-lilac-200/70">
+              Terakhir diringkas AI: <strong class="font-mono text-plum-700">{{ detail.ringkasan_chat.updated_at.strftime('%d %b %Y, %H:%M WIB') }}</strong> (sinkron dengan cache sistem).
+            </p>
+            {% endif %}
+          </div>
+          {% else %}
+          <p class="text-xs text-plum-600 rounded-2xl bg-cream-50 border border-cream-300 p-3.5">
+            Terdapat <strong>{{ detail.jumlah_pesan }} pesan</strong> percakapan chatbot. Klik <strong>Buat Ringkasan AI</strong> agar sistem merangkum kendala utamanya secara cepat, atau buka transkrip penuh.
+          </p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- 4. Gap Analysis (4 Jalur) & Rincian Transkrip Nilai -->
+      <section class="animate-fade-up stagger-3 bg-white rounded-3xl border border-cream-300 p-6 shadow-soft space-y-5">
+        <div>
+          <h2 class="font-display font-bold text-base text-plum-900">Analisis Kesiapan &amp; Rincian Transkrip Nilai</h2>
+          <p class="text-xs text-plum-500 mt-0.5">Capaian 4 jalur resmi Mata Kuliah Peminatan dan 10 mata kuliah prasyarat mahasiswa.</p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          {% for g in sesi.gap_analysis %}
+          <div class="rounded-2xl border p-3.5 {{ 'border-mint-200 bg-mint-50/40' if g.terpenuhi else 'border-cream-300 bg-cream-50/60' }}">
+            <div class="flex items-center justify-between gap-2 font-bold">
+              <span class="text-plum-900">{{ g.peminatan }}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10.5px] {{ 'bg-mint-100 text-mint-700' if g.terpenuhi else 'bg-blush-50 text-blush-700' }}">
+                {{ 'Memenuhi (100%)' if g.terpenuhi else (g.persentase_pemenuhan ~ '%') }}
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-cream-200 mt-2 overflow-hidden">
+              <div class="h-2 rounded-full {{ 'bg-mint-500' if g.terpenuhi else 'bg-gradient-to-r from-powder-400 to-lilac-400' }}" style="width: {{ g.persentase_pemenuhan }}%"></div>
+            </div>
+            {% if not g.terpenuhi and g.kekurangan %}
+            <ul class="mt-2 space-y-0.5 text-[11px] text-plum-600 list-disc pl-4">
+              {% for kur in g.kekurangan %}
+              <li>{{ kur }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-2 pt-3 border-t border-cream-200 text-xs">
+          {% for key, label_txt in urutan_mk %}
+            {% if key in sesi.detail_nilai %}
+            {% set val = sesi.detail_nilai[key] %}
+            <div class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-300/70 flex items-center justify-between gap-2">
+              <span class="text-plum-700 truncate">{{ label_txt }}</span>
+              <span class="px-2 py-0.5 rounded-lg font-bold shrink-0 {{ 'bg-mint-100 text-mint-700' if val == 'A' else ('bg-powder-100 text-powder-700' if val == 'B' else 'bg-blush-100 text-blush-700') }}">
+                {{ val }}
+              </span>
+            </div>
+            {% endif %}
+          {% endfor %}
+
+          {% set val_porto = sesi.detail_nilai.get('portofolio_multimedia', 0)|int %}
+          {% set val_magang = sesi.detail_nilai.get('magang_it', sesi.detail_nilai.get('magang_tata_kelola', 0))|int %}
+          <div class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-300/70 flex items-center justify-between gap-2">
+            <span class="text-plum-700">Portofolio Desain / Multimedia</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ 'bg-mint-100 text-mint-700' if val_porto == 1 else 'bg-cream-200 text-plum-500' }}">
+              {{ 'Ya' if val_porto == 1 else 'Tidak' }}
+            </span>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-300/70 flex items-center justify-between gap-2">
+            <span class="text-plum-700">Magang di Perusahaan / Bidang IT</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ 'bg-mint-100 text-mint-700' if val_magang == 1 else 'bg-cream-200 text-plum-500' }}">
+              {{ 'Ya' if val_magang == 1 else 'Tidak' }}
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- KOLOM KANAN (5 KOLOM — STICKY FORM VALIDASI & KEPUTUSAN DOSEN PA) -->
+    <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+      <form
+        method="POST"
+        action="{{ url_for('dosen_pa_simpan_validasi', riwayat_id=sesi.id) }}"
+        class="animate-fade-up stagger-1 bg-white rounded-3xl border-2 border-powder-200 p-6 shadow-soft space-y-4"
+      >
+        <div class="pb-3 border-b border-cream-200">
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-powder-700">Keputusan Resmi Dosen PA</span>
+          <h2 class="font-display font-bold text-lg text-plum-900 mt-0.5">Form Validasi &amp; Feedback Bimbingan</h2>
+          {% if sesi.tgl_validasi %}
+          <p class="text-[11px] text-plum-500 mt-0.5">
+            Terakhir disimpan: <strong class="font-mono text-plum-700">{{ sesi.tgl_validasi.strftime('%d %b %Y, %H:%M WIB') }}</strong>
+          </p>
+          {% endif %}
+        </div>
+
+        <!-- Status Bimbingan -->
+        <div class="space-y-1.5">
+          <label for="status_bimbingan" class="block text-xs font-bold text-plum-800">Status Bimbingan</label>
+          <select
+            id="status_bimbingan"
+            name="status_bimbingan"
+            required
+            class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none text-xs sm:text-sm font-semibold text-plum-900"
+          >
+            {% set st_cur = sesi.status_bimbingan or 'menunggu_review' %}
+            <option value="menunggu_review" {{ 'selected' if st_cur == 'menunggu_review' else '' }}>Menunggu Review PA</option>
+            <option value="dijadwalkan" {{ 'selected' if st_cur == 'dijadwalkan' else '' }}>Dijadwalkan Tatap Muka</option>
+            <option value="perlu_perbaikan" {{ 'selected' if st_cur == 'perlu_perbaikan' else '' }}>Perlu Perbaikan Nilai</option>
+            <option value="disetujui" {{ 'selected' if st_cur == 'disetujui' else '' }}>Disetujui / Final</option>
+          </select>
+        </div>
+
+        <!-- Peminatan Final Disetujui (4 Jalur Resmi + Belum Ditetapkan) -->
+        <div class="space-y-1.5">
+          <label for="peminatan_disetujui" class="block text-xs font-bold text-plum-800">Peminatan yang Disetujui / Diarahkan</label>
+          <select
+            id="peminatan_disetujui"
+            name="peminatan_disetujui"
+            required
+            class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none text-xs sm:text-sm font-semibold text-plum-900"
+          >
+            {% for pil in pilihan_peminatan %}
+            <option value="{{ pil }}" {{ 'selected' if detail.default_peminatan == pil else '' }}>{{ pil }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Template Cepat Feedback PA -->
+        <div class="space-y-1.5">
+          <span class="block text-[11px] font-bold text-plum-500">Isi Cepat Template Feedback:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onclick="isiTemplateFeedback('disetujui')"
+              class="px-2.5 py-1 rounded-xl bg-mint-50 hover:bg-mint-100 border border-mint-200 text-mint-700 text-[11px] font-bold transition"
+            >
+              + Setujui Jalur
+            </button>
+            <button
+              type="button"
+              onclick="isiTemplateFeedback('dijadwalkan')"
+              class="px-2.5 py-1 rounded-xl bg-powder-50 hover:bg-powder-100 border border-powder-200 text-powder-700 text-[11px] font-bold transition"
+            >
+              + Jadwal Tatap Muka
+            </button>
+            <button
+              type="button"
+              onclick="isiTemplateFeedback('perlu_perbaikan')"
+              class="px-2.5 py-1 rounded-xl bg-blush-50 hover:bg-blush-100 border border-blush-200 text-blush-700 text-[11px] font-bold transition"
+            >
+              + Perbaikan Nilai
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback, Arahan & Jadwal -->
+        <div class="space-y-1.5">
+          <label for="feedback_pa" class="block text-xs font-bold text-plum-800">Feedback, Arahan &amp; Info Jadwal Bimbingan</label>
+          <textarea
+            id="feedback_pa"
+            name="feedback_pa"
+            rows="6"
+            required
+            placeholder="Tuliskan persetujuan peminatan, jadwal & ruang tatap muka, atau rencana perbaikan nilai..."
+            class="w-full px-4 py-3 rounded-2xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none text-xs sm:text-sm text-plum-900 leading-relaxed"
+          >{{ sesi.feedback_pa or '' }}</textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-bouncy w-full min-h-[46px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-powder-500 to-powder-600 hover:from-powder-600 hover:to-powder-700 text-white text-xs sm:text-sm font-bold shadow-soft"
+        >
+          Simpan Keputusan &amp; Kirim ke Mahasiswa
+        </button>
+      </form>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Modal Transkrip Percakapan Chatbot Mahasiswa -->
+<div
+  id="modalTranskripPa"
+  class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum-900/40 backdrop-blur-xs"
+  onclick="if(event.target === this) tutupModalTranskripPa()"
+>
+  <div class="bg-white rounded-3xl border border-cream-300 max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden shadow-soft-lg">
+    <div class="px-6 py-4 bg-gradient-to-r from-powder-500 to-lilac-500 text-white flex items-center justify-between gap-3">
+      <div>
+        <h3 class="font-display font-bold text-base">Transkrip Percakapan Chatbot AI</h3>
+        <p id="subModalTranskripPa" class="text-[11px] text-white/90">{{ mhs.nama_lengkap }} ({{ mhs.nim }})</p>
+      </div>
+      <button
+        type="button"
+        onclick="tutupModalTranskripPa()"
+        class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white text-lg font-bold inline-flex items-center justify-center transition"
+      >
+        &times;
+      </button>
+    </div>
+    <div id="isiModalTranskripPa" class="p-5 space-y-3 overflow-y-auto bg-cream-50 text-xs sm:text-sm flex-1"></div>
+  </div>
+</div>
+
+{% if sesi %}
+<script>
+  const PA_ANALISIS_URL = "{{ url_for('api_dosen_pa_analisis_chat', riwayat_id=sesi.id) }}";
+  const PA_TRANSKRIP_URL = "{{ url_for('api_dosen_pa_transkrip_chat', riwayat_id=sesi.id) }}";
+
+  function escHtmlPa(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function tampilNotifMikroPa(tipe, pesan) {
+    const el = document.getElementById("notifMikroPa");
+    if (!el) return;
+    const cls =
+      tipe === "success"
+        ? "rounded-2xl px-3.5 py-2.5 text-xs font-semibold border bg-mint-50 border-mint-200 text-mint-700"
+        : tipe === "error"
+          ? "rounded-2xl px-3.5 py-2.5 text-xs font-semibold border bg-blush-50 border-blush-200 text-blush-700"
+          : "rounded-2xl px-3.5 py-2.5 text-xs font-semibold border bg-powder-50 border-powder-200 text-powder-700";
+    el.className = cls;
+    el.textContent = pesan;
+  }
+
+  function isiTemplateFeedback(mode) {
+    const st = document.getElementById("status_bimbingan");
+    const pem = document.getElementById("peminatan_disetujui");
+    const fb = document.getElementById("feedback_pa");
+    if (!st || !pem || !fb) return;
+
+    const namaPem = pem.value || "peminatan pilihan";
+    st.value = mode;
+
+    if (mode === "disetujui") {
+      fb.value =
+        `Berdasarkan evaluasi Transkrip Nilai dan kesiapan akademik, peminatan "${namaPem}" saya setujui sebagai arah skripsi Anda. Silakan ikuti alur Mata Kuliah Peminatan Semester 5–7 sesuai Panduan KRS Prodi dan siapkan 2 draf awal topik skripsi untuk dicatat di Buku PA.`;
+    } else if (mode === "dijadwalkan") {
+      fb.value =
+        `Silakan hadir untuk bimbingan tatap muka guna memfinalkan pilihan Mata Kuliah Peminatan dan topik skripsi Anda.\n\nJadwal: [Hari/Tanggal, Pukul WIB]\nTempat: Ruang Dosen Prodi Sistem Informasi\nHarap membawa cetak Transkrip Nilai terbaru dan Buku Bimbingan Akademik (Buku PA).`;
+    } else if (mode === "perlu_perbaikan") {
+      fb.value =
+        `Penetapan peminatan skripsi ditangguhkan sementara. Fokuskan KRS semester depan untuk memperbaiki nilai mata kuliah prasyarat dan meningkatkan IPK hingga minimal 2,75. Silakan jadwalkan konsultasi lanjutan dengan membawa Transkrip Nilai terbaru.`;
+    }
+    fb.focus();
+  }
+
+  async function jalankanAnalisisMikroPa() {
+    const btn = document.getElementById("btnAnalisisMikroPa");
+    const box = document.getElementById("boxRingkasanMikroPa");
+    if (!btn || !box) return;
+
+    const teksLama = btn.textContent.trim();
+    btn.disabled = true;
+    btn.textContent = "Menganalisis AI...";
+    tampilNotifMikroPa("info", "Sedang menyusun ringkasan percakapan mahasiswa via Gemini AI...");
+
+    try {
+      const resp = await fetch(PA_ANALISIS_URL, { method: "POST" });
+      const res = await resp.json();
+      if (!resp.ok || !res.sukses) {
+        tampilNotifMikroPa("error", res.pesan || "Gagal memperbarui ringkasan AI.");
+        btn.textContent = teksLama;
+        return;
+      }
+
+      const urgCls =
+        res.tingkat_urgensi === "Tinggi"
+          ? "bg-blush-100 text-blush-700"
+          : res.tingkat_urgensi === "Sedang"
+            ? "bg-peach-100 text-peach-700"
+            : "bg-mint-100 text-mint-700";
+
+      const waktuBaru = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      box.innerHTML = `
+        <div class="rounded-2xl bg-lilac-50/60 border border-lilac-200 p-4 space-y-2 animate-pop-in">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-lilac-200 text-lilac-700 text-[11px] font-bold">${escHtmlPa(res.kategori_kendala)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${urgCls}">Urgensi: ${escHtmlPa(res.tingkat_urgensi)}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-plum-800 leading-relaxed">${escHtmlPa(res.intisari_singkat)}</p>
+          <p class="text-[10.5px] text-plum-500 pt-1 border-t border-lilac-200/70">
+            Baru saja diperbarui: <strong class="font-mono text-plum-700">${escHtmlPa(waktuBaru)} WIB</strong>.
+          </p>
+        </div>
+      `;
+      btn.textContent = "Perbarui Ringkasan AI";
+      tampilNotifMikroPa("success", res.pesan || "Ringkasan AI berhasil diperbarui.");
+    } catch (e) {
+      tampilNotifMikroPa("error", "Gangguan koneksi ke server saat menganalisis percakapan.");
+      btn.textContent = teksLama;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function bukaModalTranskripPa() {
+    const modal = document.getElementById("modalTranskripPa");
+    const body = document.getElementById("isiModalTranskripPa");
+    if (!modal || !body) return;
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    body.innerHTML = `<p class="text-xs text-plum-500 italic">Memuat transkrip percakapan...</p>`;
+
+    try {
+      const resp = await fetch(PA_TRANSKRIP_URL);
+      const res = await resp.json();
+      if (!resp.ok || !res.sukses) {
+        body.innerHTML = `<p class="text-xs text-blush-700">${escHtmlPa(res.pesan || "Transkrip tidak ditemukan.")}</p>`;
+        return;
+      }
+
+      const list = res.data.pesan || [];
+      if (!list.length) {
+        body.innerHTML = `<p class="text-xs text-plum-500 italic">Belum ada pesan percakapan.</p>`;
+        return;
+      }
+
+      body.innerHTML = list
+        .map((m) => {
+          const isi = escHtmlPa(String(m.pesan || "").trim()).replace(/\r?\n/g, "<br>");
+          if (m.pengirim === "mahasiswa") {
+            return `
+              <div class="flex flex-col items-end gap-1">
+                <div class="inline-block max-w-[85%] rounded-2xl rounded-tr-sm bg-powder-500 text-white px-4 py-2.5 shadow-xs leading-relaxed break-words">${isi}</div>
+                <span class="text-[10px] text-plum-500">Mahasiswa &middot; ${escHtmlPa(m.waktu)}</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex flex-col items-start gap-1">
+              <div class="inline-block max-w-[85%] rounded-2xl rounded-tl-sm bg-white border border-cream-300 px-4 py-2.5 text-plum-800 shadow-xs leading-relaxed break-words">${isi}</div>
+              <span class="text-[10px] text-plum-500">Asisten AI &middot; ${escHtmlPa(m.waktu)}</span>
+            </div>
+          `;
+        })
+        .join("");
+    } catch (e) {
+      body.innerHTML = `<p class="text-xs text-blush-700">Gagal memuat transkrip dari server.</p>`;
+    }
+  }
+
+  function tutupModalTranskripPa() {
+    const modal = document.getElementById("modalTranskripPa");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") tutupModalTranskripPa();
+  });
+</script>
+{% endif %}
+{% endblock %}

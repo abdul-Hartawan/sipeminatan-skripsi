@@ -1,0 +1,779 @@
+{% extends "base.html" %}
+{% block title %}Masuk — SIPEMINATAN{% endblock %}
+{% block footer %}{% endblock %}
+{% block body_wrapper %}
+<div class="min-h-screen flex flex-col lg:grid lg:grid-cols-12 relative overflow-hidden bg-cream-100">
+  <!-- Dekorasi Ambient Pastel Halus -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-blush-200/45 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-lilac-200/45 blur-3xl"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-powder-200/45 blur-3xl"></div>
+  </div>
+
+  <!-- Panel Kiri: Identitas & Ilustrasi -->
+  <section class="order-2 lg:order-1 lg:col-span-5 relative z-10 flex flex-col justify-between p-6 sm:p-10 lg:p-12 bg-gradient-to-br from-blush-100 via-powder-50 to-lilac-50 border-t lg:border-t-0 lg:border-r border-cream-300">
+    <div class="animate-fade-up">
+      <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/85 backdrop-blur-sm border border-blush-200 shadow-soft">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blush-400 via-powder-400 to-lilac-400 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4L2.5 9L12 14L21.5 9L12 4Z" fill="currentColor" fill-opacity="0.95" />
+            <path d="M6.5 11.2V16C6.5 17.7 9 19 12 19C15 19 17.5 17.7 17.5 16V11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M20.5 10V15.5" stroke="#FFE4EE" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="20.5" cy="16.5" r="1.2" fill="#FFE4EE" />
+          </svg>
+        </span>
+        <div>
+          <span class="font-display font-bold text-base tracking-tight text-plum-900">
+            SI<span class="text-blush-500">PEMINATAN</span>
+          </span>
+          <p class="text-[11px] text-plum-500 leading-none mt-0.5">Prodi Sistem Informasi</p>
+        </div>
+      </div>
+
+      <h1 class="font-display text-2xl sm:text-3xl lg:text-[2.15rem] font-bold text-plum-900 mt-7 leading-tight">
+        Ekosistem Konsultasi Peminatan Skripsi Terpadu
+      </h1>
+      <p class="text-plum-700 mt-3 text-sm leading-relaxed">
+        Menghubungkan konsultasi mandiri mahasiswa berbasis Transkrip Nilai, pendampingan personal Dosen PA, serta analitik akademik Admin Prodi dalam satu portal.
+      </p>
+
+      <!-- Ilustrasi SVG -->
+      <div class="my-7 flex justify-center lg:justify-start">
+        <div class="relative w-full max-w-[310px] animate-float">
+          <svg viewBox="0 0 320 195" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-sm" aria-hidden="true">
+            <ellipse cx="160" cy="172" rx="115" ry="14" fill="#F0DCE6" fill-opacity="0.65" />
+            <rect x="44" y="34" width="232" height="128" rx="28" fill="#FFFFFF" fill-opacity="0.88" stroke="#F0DCE6" stroke-width="2" />
+            <circle cx="68" cy="54" r="4.5" fill="#F4B6D0" />
+            <circle cx="83" cy="54" r="4.5" fill="#9ECBFF" />
+            <circle cx="98" cy="54" r="4.5" fill="#CFC0F4" />
+            <path d="M92 84C92 78.477 96.477 74 102 74H154C157.314 74 160 76.686 160 80V140C160 136.686 157.314 134 154 134H102C96.477 134 92 129.523 92 124V84Z" fill="#FDF1F6" stroke="#E887B0" stroke-width="2" />
+            <path d="M228 84C228 78.477 223.523 74 218 74H166C162.686 74 160 76.686 160 80V140C160 136.686 162.686 134 166 134H218C223.523 134 228 129.523 228 124V84Z" fill="#E6F2FF" stroke="#6EB1FA" stroke-width="2" />
+            <rect x="106" y="90" width="38" height="5" rx="2.5" fill="#E887B0" />
+            <rect x="106" y="102" width="30" height="4" rx="2" fill="#F4B6D0" />
+            <rect x="106" y="112" width="35" height="4" rx="2" fill="#F4B6D0" />
+            <rect x="174" y="90" width="38" height="6" rx="3" fill="#CBE4FF" />
+            <rect x="174" y="90" width="30" height="6" rx="3" fill="#4B90E8" />
+            <rect x="174" y="104" width="38" height="6" rx="3" fill="#E6DCFA" />
+            <rect x="174" y="104" width="33" height="6" rx="3" fill="#9B7EDE" />
+            <rect x="174" y="118" width="38" height="6" rx="3" fill="#FADAE8" />
+            <rect x="174" y="118" width="24" height="6" rx="3" fill="#D95B8A" />
+            <g transform="translate(130, 12) rotate(-5)">
+              <path d="M32 6L2 21L32 36L62 21L32 6Z" fill="#D95B8A" />
+              <path d="M32 6L62 21L32 36V6Z" fill="#BE4574" />
+              <path d="M16 28V39C16 43 23 46 32 46C41 46 48 43 48 39V28" fill="#4B90E8" />
+              <path d="M56 24V40" stroke="#F4A688" stroke-width="3" stroke-linecap="round" />
+              <circle cx="56" cy="42" r="3.5" fill="#F4A688" />
+              <circle cx="32" cy="21" r="3.5" fill="#FFF9FB" />
+            </g>
+            <path class="animate-sparkle" d="M30 48L33 56L41 59L33 62L30 70L27 62L19 59L27 56L30 48Z" fill="#D95B8A" />
+            <path class="animate-sparkle" style="animation-delay: 0.8s" d="M292 36L294.5 42.5L301 45L294.5 47.5L292 54L289.5 47.5L283 45L289.5 42.5L292 36Z" fill="#4B90E8" />
+            <path class="animate-sparkle" style="animation-delay: 1.5s" d="M286 128L288 133L293 135L288 137L286 142L284 137L279 135L284 133L286 128Z" fill="#9B7EDE" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Peran Ekosistem -->
+    <div class="space-y-3 pt-5 border-t border-cream-300/80 animate-fade-up stagger-2">
+      <div class="flex items-start gap-3 bg-white/80 backdrop-blur-sm rounded-2xl p-3.5 border border-white">
+        <span class="w-8 h-8 rounded-xl bg-blush-100 text-blush-600 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </span>
+        <div class="text-xs">
+          <p class="font-bold text-plum-900">Portal Mahasiswa</p>
+          <p class="text-plum-700 mt-0.5 leading-relaxed">
+            Unggah PDF transkrip SIA, dapatkan peta Mata Kuliah Peminatan Semester 5–7, dan diskusi bersama Asisten AI.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 bg-white/80 backdrop-blur-sm rounded-2xl p-3.5 border border-white">
+        <span class="w-8 h-8 rounded-xl bg-powder-100 text-powder-600 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <div class="text-xs">
+          <p class="font-bold text-plum-900">Portal Dosen PA</p>
+          <p class="text-plum-700 mt-0.5 leading-relaxed">
+            Pantau prioritas mahasiswa bimbingan, tinjau ringkasan chat, dan tetapkan peminatan final.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 bg-white/80 backdrop-blur-sm rounded-2xl p-3.5 border border-white">
+        <span class="w-8 h-8 rounded-xl bg-lilac-100 text-lilac-600 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </span>
+        <div class="text-xs">
+          <p class="font-bold text-plum-900">Panel Admin Prodi</p>
+          <p class="text-plum-700 mt-0.5 leading-relaxed">
+            Kelola akun &amp; plotting PA, validasi aturan P1–P6, serta unduh laporan PDF/Excel.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Kanan: Kartu Login & Registrasi 3 Peran -->
+  <section class="order-1 lg:order-2 lg:col-span-7 relative z-10 flex flex-col items-center justify-center p-5 sm:p-10 lg:p-12">
+    <div class="w-full max-w-md animate-fade-up">
+      <div class="flex lg:hidden items-center justify-center gap-2 mb-5">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-blush-400 via-powder-400 to-lilac-400 flex items-center justify-center shadow-soft">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4L2.5 9L12 14L21.5 9L12 4Z" fill="currentColor" />
+            <path d="M6.5 11.2V16C6.5 17.7 9 19 12 19C15 19 17.5 17.7 17.5 16V11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="font-display font-bold text-xl text-plum-900">
+          SI<span class="text-blush-500">PEMINATAN</span>
+        </span>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-soft-lg border border-cream-300 p-6 sm:p-8">
+        <div class="text-center sm:text-left">
+          <span
+            id="badgeRoleLogin"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blush-50 text-blush-600 text-xs font-semibold border border-blush-200/80 transition-colors"
+          >
+            <span id="dotRoleLogin" class="w-1.5 h-1.5 rounded-full bg-blush-500"></span>
+            <span id="textRoleLogin">Portal Mahasiswa</span>
+          </span>
+          <h2 id="headingCardLogin" class="font-display text-2xl font-bold text-plum-900 mt-3">
+            Masuk ke Akunmu
+          </h2>
+          <p id="subCardLogin" class="text-sm text-plum-500 mt-1">
+            Pilih peran di bawah untuk mengakses SIPEMINATAN.
+          </p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="space-y-2 mt-5">
+            {% for category, msg in messages %}
+            {% set style = 'bg-mint-50 border-mint-200 text-mint-700' if category == 'success' else ('bg-blush-50 border-blush-300 text-blush-800' if category == 'error' else ('bg-peach-50 border-peach-200 text-peach-700' if category == 'warning' else 'bg-lilac-50 border-lilac-200 text-lilac-700')) %}
+            <div class="animate-pop-in border px-4 py-3 rounded-2xl text-xs font-medium flex items-center justify-between gap-2 {{ style }}">
+              <span>{{ msg }}</span>
+              <button
+                type="button"
+                onclick="this.parentElement.remove()"
+                aria-label="Tutup"
+                class="w-7 h-7 rounded-lg hover:bg-black/5 inline-flex items-center justify-center shrink-0"
+              >
+                &times;
+              </button>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Switcher 3 Tab Lembut -->
+        <div class="grid grid-cols-3 gap-1 p-1.5 bg-cream-200 rounded-2xl mt-6 border border-cream-300/70" role="tablist">
+          <button
+            type="button"
+            id="btnTabMhs"
+            role="tab"
+            onclick="switchTab('mahasiswa')"
+            class="min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5"
+          >
+            <span>Mahasiswa</span>
+          </button>
+          <button
+            type="button"
+            id="btnTabDosenPa"
+            role="tab"
+            onclick="switchTab('dosen_pa')"
+            class="min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5"
+          >
+            <span>Dosen PA</span>
+          </button>
+          <button
+            type="button"
+            id="btnTabAdmin"
+            role="tab"
+            onclick="switchTab('admin')"
+            class="min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5"
+          >
+            <span>Admin Prodi</span>
+          </button>
+        </div>
+
+        <!-- 1. PANEL MAHASISWA (MASUK + DAFTAR AKUN BARU MENYATU) -->
+        <div id="panelMhs" class="mt-5 space-y-4">
+          <!-- Sub-Switcher Masuk / Daftar Baru -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-blush-50/75 border border-blush-200/70">
+            <button
+              type="button"
+              id="btnMhsModeLogin"
+              onclick="switchMhsMode('login')"
+              class="min-h-[36px] py-1.5 px-2 rounded-xl text-xs font-bold transition-all duration-200"
+            >
+              Masuk Akun
+            </button>
+            <button
+              type="button"
+              id="btnMhsModeRegister"
+              onclick="switchMhsMode('register')"
+              class="min-h-[36px] py-1.5 px-2 rounded-xl text-xs font-semibold transition-all duration-200"
+            >
+              Daftar Akun Baru
+            </button>
+          </div>
+
+          <!-- 1A. Form Login Mahasiswa (Blush) -->
+          <form
+            id="formMhs"
+            action="{{ url_for('login_mahasiswa') }}"
+            method="POST"
+            class="space-y-4 animate-pop-in"
+          >
+            <div>
+              <label for="inputNim" class="block text-xs font-semibold text-plum-700 mb-1.5">
+                NIM Mahasiswa
+              </label>
+              <input
+                id="inputNim"
+                type="text"
+                name="nim"
+                required
+                autocomplete="username"
+                placeholder="Contoh: 0702242001"
+                class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+              />
+            </div>
+            <div>
+              <label for="inputPassMhs" class="block text-xs font-semibold text-plum-700 mb-1.5">
+                Kata Sandi
+              </label>
+              <div class="relative">
+                <input
+                  id="inputPassMhs"
+                  type="password"
+                  name="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                  class="w-full min-h-[46px] pl-4 pr-12 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+                />
+                <button
+                  type="button"
+                  onclick="togglePassword('inputPassMhs', this)"
+                  aria-label="Tampilkan sandi"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 inline-flex items-center justify-center transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-bouncy w-full min-h-[48px] py-3 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-sm font-bold shadow-glow"
+            >
+              Masuk sebagai Mahasiswa
+            </button>
+
+            <div class="pt-3 border-t border-cream-200 text-center space-y-2.5">
+              <p class="text-xs text-plum-600">
+                Belum punya akun?
+                <button
+                  type="button"
+                  onclick="switchMhsMode('register')"
+                  class="font-bold text-blush-600 hover:underline"
+                >
+                  Daftar di sini
+                </button>
+              </p>
+              <button
+                type="button"
+                onclick="isiDemoMhs()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-200 hover:bg-blush-100 text-[11px] text-plum-700 hover:text-blush-700 font-medium transition"
+              >
+                <span>Demo:</span>
+                <code class="font-bold">0702242001</code> /
+                <code class="font-bold">mhs123</code>
+                <span class="text-blush-500 font-semibold">(Isi Cepat)</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- 1B. Form Registrasi Mahasiswa (Auto-Login) -->
+          <form
+            id="formRegisterMhs"
+            action="{{ url_for('register_mahasiswa') }}"
+            method="POST"
+            onsubmit="return validasiFormRegister()"
+            class="space-y-3.5 hidden animate-pop-in"
+          >
+            <div>
+              <label for="regNim" class="block text-xs font-semibold text-plum-700 mb-1">
+                NIM Mahasiswa <span class="text-blush-500">*</span>
+              </label>
+              <input
+                id="regNim"
+                type="text"
+                name="nim"
+                required
+                minlength="5"
+                maxlength="25"
+                pattern="[A-Za-z0-9._-]{5,25}"
+                placeholder="Contoh: 0702242129"
+                class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+              />
+            </div>
+
+            <div>
+              <label for="regNama" class="block text-xs font-semibold text-plum-700 mb-1">
+                Nama Lengkap <span class="text-blush-500">*</span>
+              </label>
+              <input
+                id="regNama"
+                type="text"
+                name="nama_lengkap"
+                required
+                maxlength="120"
+                placeholder="Nama lengkap sesuai SIA"
+                class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="regAngkatan" class="block text-xs font-semibold text-plum-700 mb-1">
+                  Angkatan <span class="text-blush-500">*</span>
+                </label>
+                <input
+                  id="regAngkatan"
+                  type="number"
+                  name="angkatan"
+                  required
+                  min="2018"
+                  max="2030"
+                  value="2024"
+                  class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+                />
+              </div>
+              <div>
+                <label for="regSemester" class="block text-xs font-semibold text-plum-700 mb-1">
+                  Semester <span class="text-blush-500">*</span>
+                </label>
+                <select
+                  id="regSemester"
+                  name="semester"
+                  required
+                  class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+                >
+                  {% for smt in range(1, 15) %}
+                  <option value="{{ smt }}" {{ 'selected' if smt == 4 else '' }}>Semester {{ smt }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="regDosenPa" class="block text-xs font-semibold text-plum-700 mb-1">
+                Dosen Pembimbing Akademik (PA)
+                <span class="text-plum-500 font-normal">(Opsional)</span>
+              </label>
+              <select
+                id="regDosenPa"
+                name="dosen_pa_id"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+              >
+                <option value="">Pilih nanti (bisa diatur di halaman Profil)</option>
+                {% for pa in daftar_pa %}
+                <option value="{{ pa.id }}">{{ pa.nama_lengkap }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="regPass" class="block text-xs font-semibold text-plum-700 mb-1">
+                  Kata Sandi <span class="text-blush-500">*</span>
+                </label>
+                <div class="relative">
+                  <input
+                    id="regPass"
+                    type="password"
+                    name="password"
+                    required
+                    minlength="5"
+                    autocomplete="new-password"
+                    placeholder="Min. 5 karakter"
+                    class="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+                  />
+                  <button
+                    type="button"
+                    onclick="togglePassword('regPass', this)"
+                    aria-label="Tampilkan sandi"
+                    class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 inline-flex items-center justify-center transition"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="regPassKonf" class="block text-xs font-semibold text-plum-700 mb-1">
+                  Ulangi Sandi <span class="text-blush-500">*</span>
+                </label>
+                <div class="relative">
+                  <input
+                    id="regPassKonf"
+                    type="password"
+                    name="konfirmasi_password"
+                    required
+                    minlength="5"
+                    autocomplete="new-password"
+                    placeholder="Ketik ulang"
+                    class="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+                  />
+                  <button
+                    type="button"
+                    onclick="togglePassword('regPassKonf', this)"
+                    aria-label="Tampilkan konfirmasi sandi"
+                    class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 inline-flex items-center justify-center transition"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p id="errRegPass" class="hidden text-xs font-semibold text-blush-600 bg-blush-50 border border-blush-200 rounded-xl px-3 py-2">
+              Konfirmasi kata sandi belum cocok. Periksa kembali ya.
+            </p>
+
+            <button
+              type="submit"
+              class="btn-bouncy w-full min-h-[48px] py-3 rounded-2xl bg-gradient-to-r from-blush-500 to-lilac-500 hover:from-blush-600 hover:to-lilac-600 text-white text-sm font-bold shadow-glow"
+            >
+              Daftar &amp; Masuk Sekarang
+            </button>
+
+            <div class="pt-2.5 border-t border-cream-200 text-center">
+              <p class="text-xs text-plum-600">
+                Sudah punya akun?
+                <button
+                  type="button"
+                  onclick="switchMhsMode('login')"
+                  class="font-bold text-blush-600 hover:underline"
+                >
+                  Masuk di sini
+                </button>
+              </p>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. Form Login Dosen PA (Powder Blue) -->
+        <form
+          id="formDosenPa"
+          action="{{ url_for('login_dosen_pa') }}"
+          method="POST"
+          class="mt-6 space-y-4 hidden animate-pop-in"
+        >
+          <div>
+            <label for="inputUsernamePa" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Username Dosen PA
+            </label>
+            <input
+              id="inputUsernamePa"
+              type="text"
+              name="username"
+              required
+              autocomplete="username"
+              placeholder="Contoh: dosenpa1"
+              class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-powder-300 focus:border-powder-400 transition"
+            />
+          </div>
+          <div>
+            <label for="inputPassPa" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Kata Sandi
+            </label>
+            <div class="relative">
+              <input
+                id="inputPassPa"
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi"
+                class="w-full min-h-[46px] pl-4 pr-12 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-powder-300 focus:border-powder-400 transition"
+              />
+              <button
+                type="button"
+                onclick="togglePassword('inputPassPa', this)"
+                aria-label="Tampilkan sandi"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-plum-500 hover:text-powder-600 hover:bg-powder-50 inline-flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-bouncy w-full min-h-[48px] py-3 rounded-2xl bg-gradient-to-r from-powder-500 to-powder-600 hover:from-powder-600 hover:to-powder-700 text-white text-sm font-bold shadow-soft"
+          >
+            Masuk sebagai Dosen PA
+          </button>
+
+          <div class="pt-3 border-t border-cream-200 text-center space-y-2">
+            <p class="text-xs text-plum-500">
+              Khusus Pembimbing Akademik Prodi Sistem Informasi.
+            </p>
+            <button
+              type="button"
+              onclick="isiDemoPa()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-200 hover:bg-powder-100 text-[11px] text-plum-700 hover:text-powder-700 font-medium transition"
+            >
+              <span>Demo:</span>
+              <code class="font-bold">dosenpa1</code> /
+              <code class="font-bold">pa123</code>
+              <span class="text-powder-600 font-semibold">(Isi Cepat)</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 3. Form Login Admin Prodi (Lilac) -->
+        <form
+          id="formAdmin"
+          action="{{ url_for('login_admin') }}"
+          method="POST"
+          class="mt-6 space-y-4 hidden animate-pop-in"
+        >
+          <div>
+            <label for="inputUsername" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Username Admin Prodi
+            </label>
+            <input
+              id="inputUsername"
+              type="text"
+              name="username"
+              required
+              autocomplete="username"
+              placeholder="Contoh: admin"
+              class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300 focus:border-lilac-400 transition"
+            />
+          </div>
+          <div>
+            <label for="inputPassAdmin" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Kata Sandi
+            </label>
+            <div class="relative">
+              <input
+                id="inputPassAdmin"
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi"
+                class="w-full min-h-[46px] pl-4 pr-12 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300 focus:border-lilac-400 transition"
+              />
+              <button
+                type="button"
+                onclick="togglePassword('inputPassAdmin', this)"
+                aria-label="Tampilkan sandi"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-plum-500 hover:text-lilac-600 hover:bg-lilac-50 inline-flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-bouncy w-full min-h-[48px] py-3 rounded-2xl bg-gradient-to-r from-lilac-500 to-lilac-600 hover:from-lilac-600 hover:to-lilac-700 text-white text-sm font-bold shadow-soft-lg"
+          >
+            Masuk ke Panel Admin Prodi
+          </button>
+
+          <div class="pt-3 border-t border-cream-200 text-center">
+            <button
+              type="button"
+              onclick="isiDemoAdmin()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-200 hover:bg-lilac-100 text-[11px] text-plum-700 hover:text-lilac-700 font-medium transition"
+            >
+              <span>Demo:</span>
+              <code class="font-bold">admin</code> /
+              <code class="font-bold">admin123</code>
+              <span class="text-lilac-600 font-semibold">(Isi Cepat)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p class="text-center text-xs text-plum-500 mt-5">
+        SIPEMINATAN &middot; Sistem Rekomendasi Peminatan Skripsi Prodi Sistem Informasi
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentTab = "{{ active_tab or 'mahasiswa' }}";
+  let currentMhsMode = "{{ mhs_mode or 'login' }}";
+
+  function updateCardHeading() {
+    const heading = document.getElementById("headingCardLogin");
+    const sub = document.getElementById("subCardLogin");
+    if (!heading || !sub) return;
+
+    if (currentTab === "mahasiswa" && currentMhsMode === "register") {
+      heading.textContent = "Daftar Akun Mahasiswa";
+      sub.textContent = "Buat akun baru dan langsung mulai konsultasi peminatan skripsimu.";
+    } else {
+      heading.textContent = "Masuk ke Akunmu";
+      sub.textContent = "Pilih peran di bawah untuk mengakses SIPEMINATAN.";
+    }
+  }
+
+  function switchTab(tab) {
+    const panels = {
+      mahasiswa: document.getElementById("panelMhs"),
+      dosen_pa: document.getElementById("formDosenPa"),
+      admin: document.getElementById("formAdmin"),
+    };
+    const btns = {
+      mahasiswa: document.getElementById("btnTabMhs"),
+      dosen_pa: document.getElementById("btnTabDosenPa"),
+      admin: document.getElementById("btnTabAdmin"),
+    };
+    const activeStyles = {
+      mahasiswa:
+        "min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-bold rounded-xl bg-white text-blush-600 shadow-sm border border-blush-200/80 transition-all duration-200 flex items-center justify-center",
+      dosen_pa:
+        "min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-bold rounded-xl bg-white text-powder-700 shadow-sm border border-powder-200 transition-all duration-200 flex items-center justify-center",
+      admin:
+        "min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-bold rounded-xl bg-white text-lilac-700 shadow-sm border border-lilac-200/80 transition-all duration-200 flex items-center justify-center",
+    };
+    const inactiveStyle =
+      "min-h-[42px] py-2 px-1 text-xs sm:text-[13px] font-semibold rounded-xl text-plum-500 hover:text-plum-900 transition-all duration-200 flex items-center justify-center";
+
+    const badge = document.getElementById("badgeRoleLogin");
+    const dot = document.getElementById("dotRoleLogin");
+    const textRole = document.getElementById("textRoleLogin");
+
+    const roleMeta = {
+      mahasiswa: {
+        badge: "bg-blush-50 text-blush-600 border-blush-200/80",
+        dot: "bg-blush-500",
+        text: "Portal Mahasiswa",
+      },
+      dosen_pa: {
+        badge: "bg-powder-50 text-powder-700 border-powder-200",
+        dot: "bg-powder-500",
+        text: "Portal Pembimbing Akademik",
+      },
+      admin: {
+        badge: "bg-lilac-50 text-lilac-700 border-lilac-200/80",
+        dot: "bg-lilac-500",
+        text: "Panel Admin Prodi",
+      },
+    };
+
+    const target = panels[tab] ? tab : "mahasiswa";
+    currentTab = target;
+
+    Object.keys(panels).forEach((k) => {
+      panels[k].classList.toggle("hidden", k !== target);
+      btns[k].className = k === target ? activeStyles[k] : inactiveStyle;
+      btns[k].setAttribute("aria-selected", String(k === target));
+    });
+
+    badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${roleMeta[target].badge}`;
+    dot.className = `w-1.5 h-1.5 rounded-full ${roleMeta[target].dot}`;
+    textRole.textContent = roleMeta[target].text;
+    updateCardHeading();
+  }
+
+  function switchMhsMode(mode) {
+    const formLogin = document.getElementById("formMhs");
+    const formReg = document.getElementById("formRegisterMhs");
+    const btnLogin = document.getElementById("btnMhsModeLogin");
+    const btnReg = document.getElementById("btnMhsModeRegister");
+    if (!formLogin || !formReg) return;
+
+    const target = mode === "register" ? "register" : "login";
+    currentMhsMode = target;
+
+    formLogin.classList.toggle("hidden", target !== "login");
+    formReg.classList.toggle("hidden", target !== "register");
+
+    const activeCls =
+      "min-h-[36px] py-1.5 px-2 rounded-xl text-xs font-bold bg-white text-blush-600 shadow-xs border border-blush-200/80 transition-all duration-200";
+    const idleCls =
+      "min-h-[36px] py-1.5 px-2 rounded-xl text-xs font-semibold text-plum-600 hover:text-plum-900 transition-all duration-200";
+
+    btnLogin.className = target === "login" ? activeCls : idleCls;
+    btnReg.className = target === "register" ? activeCls : idleCls;
+    updateCardHeading();
+  }
+
+  function validasiFormRegister() {
+    const p1 = document.getElementById("regPass")?.value || "";
+    const p2 = document.getElementById("regPassKonf")?.value || "";
+    const err = document.getElementById("errRegPass");
+    if (p1 !== p2) {
+      if (err) err.classList.remove("hidden");
+      return false;
+    }
+    if (err) err.classList.add("hidden");
+    return true;
+  }
+
+  function togglePassword(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const isHidden = inp.type === "password";
+    inp.type = isHidden ? "text" : "password";
+    btn.innerHTML = isHidden
+      ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+
+  function isiDemoMhs() {
+    switchMhsMode("login");
+    document.getElementById("inputNim").value = "0702242001";
+    document.getElementById("inputPassMhs").value = "mhs123";
+  }
+  function isiDemoPa() {
+    document.getElementById("inputUsernamePa").value = "dosenpa1";
+    document.getElementById("inputPassPa").value = "pa123";
+  }
+  function isiDemoAdmin() {
+    document.getElementById("inputUsername").value = "admin";
+    document.getElementById("inputPassAdmin").value = "admin123";
+  }
+
+  switchMhsMode(currentMhsMode);
+  switchTab(currentTab);
+</script>
+{% endblock %}

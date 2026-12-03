@@ -1,0 +1,9 @@
+.env
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+semua_templates.txt
+semua_view_lengkap.txt
+.DS_Store
+Thumbs.db

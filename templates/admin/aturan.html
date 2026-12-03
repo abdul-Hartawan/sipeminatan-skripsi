@@ -1,0 +1,778 @@
+{% extends "admin/base_admin.html" %} {% block admin_title %}Aturan &amp;
+Kesehatan Sistem{% endblock %} {% block admin_content %} {% set label_atribut =
+{ 'ipk': 'IPK Kumulatif', 'rata_data': 'Rata-rata Rumpun Data',
+'nilai_struktur_data': 'Nilai Struktur Data', 'rata_algoritma_ai': 'Rata-rata
+Algoritma & AI', 'nilai_statistika': 'Nilai Statistika', 'rata_rpl_cloud':
+'Rata-rata Web & Cloud', 'nilai_sistem_operasi': 'Nilai Sistem Operasi',
+'nilai_imk': 'Nilai IMK', 'portofolio_multimedia': 'Portofolio Multimedia',
+'magang_it': 'Magang Perusahaan / Bidang IT' } %} {% set is_sehat =
+statis.status_keseluruhan == 'SEHAT' %} {% set is_warn =
+statis.status_keseluruhan == 'PERINGATAN' %} {% set tab_awal = active_tab if
+active_tab in ('aturan', 'kesehatan') else 'aturan' %}
+
+<div class="space-y-6">
+  <!-- Header Halaman -->
+  <div
+    class="animate-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+  >
+    <div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900">
+        Aturan &amp; Kesehatan Basis Pengetahuan
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Kelola syarat 4 jalur resmi Mata Kuliah Peminatan (P1–P6) sekaligus
+        pantau hasil audit kesehatan aturan secara otomatis dalam satu halaman.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a
+        href="{{ url_for('admin_aturan', tab='kesehatan') }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl border border-lilac-200 bg-lilac-50 text-lilac-700 hover:bg-lilac-500 hover:text-white text-xs font-bold transition"
+      >
+        <svg
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Periksa Ulang</span>
+      </a>
+      <a
+        href="{{ url_for('admin_aturan_tambah') }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-xs font-bold shadow-glow"
+      >
+        <svg
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Tambah Aturan</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Banner Status Kesehatan Statis (Selalu Tampil di Atas) -->
+  <section
+    class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl p-5 sm:p-6 border shadow-soft {{ 'bg-gradient-to-br from-mint-50 via-white to-lilac-50 border-mint-200' if is_sehat else ('bg-gradient-to-br from-peach-50 via-white to-blush-50 border-peach-200' if is_warn else 'bg-gradient-to-br from-blush-100 via-white to-peach-50 border-blush-300') }}"
+  >
+    <div
+      class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+    >
+      <div class="max-w-xl">
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ 'bg-mint-100/80 text-mint-700 border-mint-200' if is_sehat else ('bg-peach-100 text-peach-700 border-peach-200' if is_warn else 'bg-blush-100 text-blush-700 border-blush-200') }}"
+        >
+          <span
+            class="w-1.5 h-1.5 rounded-full {{ 'bg-mint-500' if is_sehat else ('bg-peach-500' if is_warn else 'bg-blush-500') }}"
+          ></span>
+          Pemeriksaan Statis Otomatis
+        </span>
+        <h2
+          class="font-display text-xl sm:text-2xl font-bold text-plum-900 mt-2"
+        >
+          Status Basis Aturan:
+          <span
+            class="{{ 'text-mint-700' if is_sehat else ('text-peach-700' if is_warn else 'text-blush-600') }}"
+          >
+            {{ statis.status_keseluruhan }}
+          </span>
+        </h2>
+        <p class="text-xs sm:text-sm text-plum-700 mt-1.5 leading-relaxed">
+          {% if is_sehat %} Seluruh aturan aktif valid, selaras dengan skala
+          Transkrip Nilai, prioritas gerbang IPK tepat, dan mencakup penuh
+          pedoman Prodi P1–P6. {% else %} Ditemukan
+          <strong>{{ statis.total_error }} kendala kritis</strong> dan
+          <strong>{{ statis.total_warning }} peringatan</strong>. Buka tab
+          <strong>Cek Kesehatan Aturan</strong> untuk melihat rincian temuan. {%
+          endif %}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center shrink-0">
+        <div
+          class="bg-white/90 rounded-2xl px-4 py-3 border border-cream-300 shadow-2xs"
+        >
+          <p class="font-display text-xl sm:text-2xl font-bold text-plum-900">
+            {{ statis.total_aturan_aktif }}/{{ statis.total_aturan }}
+          </p>
+          <p class="text-[11px] font-semibold text-plum-500 mt-0.5">
+            Aturan Aktif
+          </p>
+        </div>
+        <div
+          class="bg-white/90 rounded-2xl px-4 py-3 border {{ 'border-blush-300 bg-blush-50/70' if statis.total_error > 0 else 'border-cream-300' }} shadow-2xs"
+        >
+          <p
+            class="font-display text-xl sm:text-2xl font-bold {{ 'text-blush-600' if statis.total_error > 0 else 'text-mint-700' }}"
+          >
+            {{ statis.total_error }}
+          </p>
+          <p class="text-[11px] font-semibold text-plum-500 mt-0.5">Kendala</p>
+        </div>
+        <div
+          class="bg-white/90 rounded-2xl px-4 py-3 border {{ 'border-peach-200 bg-peach-50/70' if statis.total_warning > 0 else 'border-cream-300' }} shadow-2xs"
+        >
+          <p
+            class="font-display text-xl sm:text-2xl font-bold {{ 'text-peach-700' if statis.total_warning > 0 else 'text-plum-900' }}"
+          >
+            {{ statis.total_warning }}
+          </p>
+          <p class="text-[11px] font-semibold text-plum-500 mt-0.5">
+            Peringatan
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bar Switcher 2 Tab Pill -->
+  <div
+    class="animate-fade-up stagger-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-cream-300 p-3 shadow-xs"
+  >
+    <div
+      class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-cream-200/85 border border-cream-300/70 self-start"
+      role="tablist"
+    >
+      <button
+        type="button"
+        id="tabBtnAturan"
+        role="tab"
+        aria-selected="{{ 'true' if tab_awal == 'aturan' else 'false' }}"
+        onclick="bukaTabAturan('aturan')"
+        class="min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 {{ 'font-bold bg-white text-blush-600 shadow-sm border border-blush-200/80' if tab_awal == 'aturan' else 'font-semibold text-plum-600 hover:text-plum-900' }}"
+      >
+        <span>1. Daftar &amp; Kelola Aturan</span>
+        <span
+          class="px-2 py-0.5 rounded-full text-[10.5px] bg-cream-100 text-plum-700 font-bold"
+          >{{ rules|length }}</span
+        >
+      </button>
+      <button
+        type="button"
+        id="tabBtnKesehatan"
+        role="tab"
+        aria-selected="{{ 'true' if tab_awal == 'kesehatan' else 'false' }}"
+        onclick="bukaTabAturan('kesehatan')"
+        class="min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 {{ 'font-bold bg-white text-blush-600 shadow-sm border border-blush-200/80' if tab_awal == 'kesehatan' else 'font-semibold text-plum-600 hover:text-plum-900' }}"
+      >
+        <span>2. Cek Kesehatan Aturan</span>
+        <span
+          class="px-2 py-0.5 rounded-full text-[10.5px] font-bold {{ 'bg-mint-100 text-mint-700' if statis.temuan|length == 0 else 'bg-blush-100 text-blush-700' }}"
+        >
+          {{ 'Sehat' if statis.temuan|length == 0 else (statis.temuan|length ~ '
+          temuan') }}
+        </span>
+      </button>
+    </div>
+
+    <a
+      href="{{ url_for('admin_pengujian') }}"
+      class="text-xs font-bold text-lilac-700 hover:text-blush-600 px-2 transition self-start sm:self-auto"
+    >
+      Lanjut ke Validasi &amp; Peta Pedoman &rarr;
+    </a>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: DAFTAR & KELOLA ATURAN                             -->
+  <!-- ========================================================= -->
+  <div
+    id="tabPanelAturan"
+    class="{{ 'hidden' if tab_awal != 'aturan' else '' }} space-y-5 animate-pop-in"
+  >
+    <!-- Filter Cepat Status Aturan -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl border border-cream-300 p-3.5 shadow-xs"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="filterAturan('semua', this)"
+          class="filter-aturan-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blush-500 text-white shadow-xs transition"
+        >
+          Semua ({{ rules|length }})
+        </button>
+        <button
+          type="button"
+          onclick="filterAturan('aktif', this)"
+          class="filter-aturan-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-100 text-plum-700 hover:bg-cream-200 transition"
+        >
+          Aktif
+        </button>
+        <button
+          type="button"
+          onclick="filterAturan('nonaktif', this)"
+          class="filter-aturan-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-100 text-plum-700 hover:bg-cream-200 transition"
+        >
+          Nonaktif
+        </button>
+      </div>
+      <span class="text-xs text-plum-500 px-2"
+        >Urutan evaluasi dimulai dari angka prioritas terkecil</span
+      >
+    </div>
+
+    <!-- Daftar Kartu Aturan -->
+    {% if rules %}
+    <div id="daftarAturan" class="space-y-4">
+      {% for r in rules %}
+      <article
+        class="kartu-aturan card-hover rounded-3xl border p-5 sm:p-6 shadow-xs {{ 'bg-white border-cream-300' if r.is_active else 'bg-peach-50/40 border-peach-200' }}"
+        data-aktif="{{ 'aktif' if r.is_active else 'nonaktif' }}"
+      >
+        <div
+          class="flex flex-col lg:flex-row lg:items-start justify-between gap-5"
+        >
+          <div class="space-y-3 flex-1 min-w-0">
+            <!-- Bar Badge Ringkas -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="px-2.5 py-1 rounded-xl bg-plum-900 text-white text-xs font-bold font-mono"
+              >
+                {{ r.kode_aturan }}
+              </span>
+              <span
+                class="px-2.5 py-1 rounded-xl bg-lilac-100 text-lilac-700 text-xs font-bold"
+              >
+                {{ r.kode_pedoman }}
+              </span>
+              <span
+                class="px-2.5 py-1 rounded-xl text-xs font-bold {{ 'bg-blush-100 text-blush-700' if r.tipe_aturan == 'hard_gate' else ('bg-peach-100 text-peach-700' if r.tipe_aturan == 'conflict_rule' else 'bg-mint-100 text-mint-700') }}"
+              >
+                {% if r.tipe_aturan == 'hard_gate' %} Gerbang IPK {% elif
+                r.tipe_aturan == 'conflict_rule' %} Penengah Konflik {% else %}
+                Aturan Peminatan {% endif %}
+              </span>
+              <span
+                class="px-2.5 py-1 rounded-xl bg-cream-200 text-plum-700 text-xs font-semibold"
+              >
+                Urutan #{{ r.prioritas }}
+              </span>
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold {{ 'bg-mint-50 text-mint-700 border border-mint-200' if r.is_active else 'bg-cream-200 text-plum-500' }}"
+              >
+                <span
+                  class="w-1.5 h-1.5 rounded-full {{ 'bg-mint-500' if r.is_active else 'bg-plum-300' }}"
+                ></span>
+                {{ 'Aktif' if r.is_active else 'Nonaktif' }}
+              </span>
+            </div>
+
+            <h3
+              class="font-display font-bold text-plum-900 text-base sm:text-lg leading-snug"
+            >
+              {{ r.nama_aturan }}
+            </h3>
+
+            <!-- Visualisasi JIKA -> MAKA -->
+            <div
+              class="rounded-2xl bg-cream-100/90 border border-cream-300/80 p-4 text-xs space-y-2"
+            >
+              {% if r.tipe_aturan == 'conflict_rule' %}
+              <p class="text-plum-700 leading-relaxed">
+                <strong
+                  class="inline-block px-2 py-0.5 rounded-md bg-lilac-100 text-lilac-700 mr-1.5"
+                  >JIKA</strong
+                >
+                Mahasiswa memenuhi syarat pada
+                <strong>lebih dari 1 jalur peminatan</strong> sekaligus
+              </p>
+              {% else %}
+              <div class="flex flex-wrap items-center gap-1.5 leading-relaxed">
+                <strong
+                  class="inline-block px-2 py-0.5 rounded-md bg-lilac-100 text-lilac-700 mr-1"
+                  >JIKA</strong
+                >
+                {% for k in r.kondisi %}
+                <span
+                  title="Kode atribut: {{ k.atribut }}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-cream-300 text-plum-900 font-medium shadow-2xs"
+                >
+                  <span
+                    >{{ label_atribut.get(k.atribut, k.atribut.replace('_', '
+                    ')|title) }}</span
+                  >
+                  <strong class="font-mono text-blush-600"
+                    >{{ k.operator }}</strong
+                  >
+                  <strong class="font-mono">
+                    {% if k.atribut in ('portofolio_multimedia', 'magang_it') %}
+                    {{ 'Ya (1)' if k.nilai_ambang == 1 else 'Tidak (0)' }} {%
+                    else %} {{ "%.2f"|format(k.nilai_ambang) }} {% endif %}
+                  </strong>
+                </span>
+                {% if not loop.last %}
+                <strong
+                  class="px-1.5 py-0.5 rounded-md bg-peach-100 text-peach-700 text-[11px]"
+                >
+                  {{ 'DAN' if r.operator_logika == 'AND' else 'ATAU' }}
+                </strong>
+                {% endif %} {% endfor %}
+              </div>
+              {% endif %}
+
+              <p
+                class="pt-1 border-t border-cream-200 flex flex-wrap items-center gap-1.5"
+              >
+                <strong
+                  class="inline-block px-2 py-0.5 rounded-md bg-mint-100 text-mint-700"
+                  >MAKA</strong
+                >
+                <span class="font-display font-bold text-sm text-plum-900"
+                  >{{ r.hasil_keputusan }}</span
+                >
+              </p>
+            </div>
+
+            {% if r.isi_pedoman %}
+            <p class="text-[11px] text-plum-500 italic leading-relaxed">
+              Pedoman {{ r.kode_pedoman }}: "{{ r.isi_pedoman }}"
+            </p>
+            {% endif %}
+          </div>
+
+          <!-- Tombol Aksi Aturan -->
+          <div
+            class="flex flex-wrap lg:flex-col gap-2 shrink-0 text-xs lg:w-36"
+          >
+            <form
+              action="{{ url_for('admin_aturan_toggle', kode_aturan=r.kode_aturan) }}"
+              method="POST"
+              class="flex-1 lg:flex-none"
+            >
+              <button
+                type="submit"
+                class="btn-bouncy w-full min-h-[40px] px-3.5 py-2 rounded-xl font-bold border transition {{ 'border-peach-200 bg-peach-50 text-peach-700 hover:bg-peach-100' if r.is_active else 'border-mint-200 bg-mint-50 text-mint-700 hover:bg-mint-100' }}"
+              >
+                {{ 'Nonaktifkan' if r.is_active else 'Aktifkan' }}
+              </button>
+            </form>
+
+            <a
+              href="{{ url_for('admin_aturan_edit', kode_aturan=r.kode_aturan) }}"
+              class="btn-bouncy flex-1 lg:flex-none min-h-[40px] px-3.5 py-2 rounded-xl border border-lilac-200 bg-lilac-50 text-lilac-700 hover:bg-lilac-500 hover:text-white font-bold inline-flex items-center justify-center transition"
+            >
+              Edit Aturan
+            </a>
+
+            <form
+              action="{{ url_for('admin_aturan_hapus', kode_aturan=r.kode_aturan) }}"
+              method="POST"
+              class="flex-1 lg:flex-none"
+            >
+              <button
+                type="button"
+                data-kode="{{ r.kode_aturan }}"
+                data-nama="{{ r.nama_aturan }}"
+                onclick="mintaHapusAturan(this)"
+                class="btn-bouncy w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-blush-50 text-blush-700 border border-blush-200/80 hover:bg-blush-500 hover:text-white font-bold transition"
+              >
+                Hapus
+              </button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div
+      id="emptyFilterAturan"
+      class="hidden bg-white rounded-3xl border border-cream-300 p-10 text-center"
+    >
+      <p class="font-display font-bold text-sm text-plum-900">
+        Tidak ada aturan pada kategori ini
+      </p>
+      <p class="text-xs text-plum-500 mt-1">
+        Pilih filter <strong>Semua</strong> untuk melihat seluruh daftar aturan.
+      </p>
+    </div>
+    {% else %}
+    <div
+      class="bg-white rounded-3xl border border-cream-300 p-12 text-center flex flex-col items-center"
+    >
+      <h2 class="font-display font-bold text-lg text-plum-900">
+        Belum Ada Aturan Tersimpan
+      </h2>
+      <p class="text-xs text-plum-500 mt-1 max-w-sm">
+        Tambahkan aturan peminatan agar sistem bisa memproses rekomendasi
+        mahasiswa.
+      </p>
+      <a
+        href="{{ url_for('admin_aturan_tambah') }}"
+        class="btn-bouncy mt-4 min-h-[42px] px-5 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 text-white text-xs font-bold inline-flex items-center shadow-glow"
+      >
+        + Tambah Aturan Baru
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: RINCIAN CEK KESEHATAN ATURAN (STATIC CHECKER)      -->
+  <!-- ========================================================= -->
+  <div
+    id="tabPanelKesehatan"
+    class="{{ 'hidden' if tab_awal != 'kesehatan' else '' }} space-y-6 animate-pop-in"
+  >
+    <!-- Daftar Temuan Pemeriksaan -->
+    <section
+      class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft"
+    >
+      <div
+        class="px-5 sm:px-6 py-4 sm:py-5 border-b border-cream-200 flex items-center justify-between gap-3"
+      >
+        <div>
+          <h3 class="font-display font-bold text-lg text-plum-900">
+            Daftar Temuan Pemeriksaan
+          </h3>
+          <p class="text-xs text-plum-500 mt-0.5">
+            Rincian catatan apabila ada aturan yang belum lengkap atau
+            berpotensi bermasalah.
+          </p>
+        </div>
+        {% if statis.temuan %}
+        <button
+          type="button"
+          onclick="bukaTabAturan('aturan')"
+          class="btn-bouncy px-3.5 py-2 rounded-xl bg-blush-50 hover:bg-blush-500 text-blush-700 hover:text-white text-xs font-bold transition shrink-0"
+        >
+          Perbaiki Aturan &rarr;
+        </button>
+        {% endif %}
+      </div>
+
+      {% if statis.temuan %}
+      <!-- Tabel Desktop -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead
+            class="bg-cream-200/70 uppercase tracking-wider text-[11px] text-plum-500 border-b border-cream-300/70"
+          >
+            <tr>
+              <th class="px-5 py-3.5 font-bold">Tingkat</th>
+              <th class="px-5 py-3.5 font-bold">Aturan</th>
+              <th class="px-5 py-3.5 font-bold">Kategori</th>
+              <th class="px-5 py-3.5 font-bold">Penjelasan Temuan</th>
+              <th class="px-5 py-3.5 font-bold">Dampak ke Sistem</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-cream-200">
+            {% for t in statis.temuan %}
+            <tr class="hover:bg-blush-50/35 transition-colors align-top">
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span
+                  class="px-2.5 py-1 rounded-full font-bold {{ 'bg-blush-100 text-blush-700' if t.tingkat == 'ERROR' else 'bg-peach-100 text-peach-700' }}"
+                >
+                  {{ 'Kritis' if t.tingkat == 'ERROR' else 'Peringatan' }}
+                </span>
+              </td>
+              <td
+                class="px-5 py-4 font-mono font-bold text-plum-900 whitespace-nowrap"
+              >
+                {{ t.kode_aturan }}
+              </td>
+              <td class="px-5 py-4 font-bold text-plum-700">
+                {{ t.kategori }}
+              </td>
+              <td class="px-5 py-4 text-plum-700 leading-relaxed">
+                {{ t.pesan }}
+              </td>
+              <td class="px-5 py-4 text-plum-500 leading-relaxed">
+                {{ t.dampak }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Kartu Mobile -->
+      <div class="md:hidden divide-y divide-cream-200">
+        {% for t in statis.temuan %}
+        <div class="p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-plum-900"
+              >{{ t.kode_aturan }} &middot; {{ t.kategori }}</span
+            >
+            <span
+              class="px-2.5 py-0.5 rounded-full font-bold {{ 'bg-blush-100 text-blush-700' if t.tingkat == 'ERROR' else 'bg-peach-100 text-peach-700' }}"
+            >
+              {{ 'Kritis' if t.tingkat == 'ERROR' else 'Peringatan' }}
+            </span>
+          </div>
+          <p class="text-plum-700 leading-relaxed">{{ t.pesan }}</p>
+          <p class="text-plum-500 text-[11px] leading-relaxed">
+            <strong>Dampak:</strong> {{ t.dampak }}
+          </p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <!-- Empty State Sehat -->
+      <div class="p-10 sm:p-12 text-center flex flex-col items-center">
+        <svg
+          class="w-24 h-20 mb-4 animate-float"
+          viewBox="0 0 120 100"
+          fill="none"
+          aria-hidden="true"
+        >
+          <ellipse cx="60" cy="88" rx="38" ry="7" fill="#D6F8EA" />
+          <path
+            d="M60 14L26 28V52C26 70 40 82 60 88C80 82 94 70 94 52V28L60 14Z"
+            fill="#ECFDF5"
+            stroke="#35A380"
+            stroke-width="2.5"
+          />
+          <path
+            d="M46 51L56 61L76 41"
+            stroke="#1D6A52"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            class="animate-sparkle"
+            d="M100 18L102 23L107 25L102 27L100 32L98 27L93 25L98 23L100 18Z"
+            fill="#D95B8A"
+          />
+        </svg>
+        <p class="font-display text-lg font-bold text-mint-700">
+          Semua Aturan Sehat &amp; Rapi!
+        </p>
+        <p class="text-xs text-plum-500 mt-1 max-w-md leading-relaxed">
+          Tidak ditemukan kesalahan penulisan, konflik urutan, ataupun syarat
+          kosong. Basis pengetahuan P1–P6 siap digunakan mahasiswa dengan
+          optimal.
+        </p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- 6 Aspek Pemeriksaan Otomatis -->
+    <section
+      class="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xs"
+    >
+      <div class="mb-4">
+        <h3 class="font-display font-bold text-plum-900 text-base">
+          6 Aspek yang Diperiksa Secara Otomatis
+        </h3>
+        <p class="text-xs text-plum-500 mt-0.5">
+          Standar pengecekan statis untuk menjaga akurasi rekomendasi 4 jalur
+          Mata Kuliah Peminatan.
+        </p>
+      </div>
+      <div
+        class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs text-plum-700"
+      >
+        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+          <span
+            class="inline-flex w-6 h-6 rounded-lg bg-blush-100 text-blush-700 font-display font-bold items-center justify-center mb-2"
+            >1</span
+          >
+          <strong class="text-plum-900 block mb-1">Keselarasan Pedoman</strong>
+          Memastikan setiap aturan terhubung ke butir pedoman prodi (P1–P6) yang
+          benar.
+        </div>
+        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+          <span
+            class="inline-flex w-6 h-6 rounded-lg bg-lilac-100 text-lilac-700 font-display font-bold items-center justify-center mb-2"
+            >2</span
+          >
+          <strong class="text-plum-900 block mb-1"
+            >Ketepatan Nama Komponen</strong
+          >
+          Mendeteksi salah ketik pada nama indikator Transkrip Nilai maupun
+          bukti pendukung.
+        </div>
+        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+          <span
+            class="inline-flex w-6 h-6 rounded-lg bg-peach-100 text-peach-700 font-display font-bold items-center justify-center mb-2"
+            >3</span
+          >
+          <strong class="text-plum-900 block mb-1">Batas Skala Nilai</strong>
+          Memastikan ambang Transkrip Nilai berada di kisaran 0.00–4.00 dan
+          syarat Ya/Tidak bernilai 0 atau 1.
+        </div>
+        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+          <span
+            class="inline-flex w-6 h-6 rounded-lg bg-mint-50 text-mint-700 font-display font-bold items-center justify-center mb-2"
+            >4</span
+          >
+          <strong class="text-plum-900 block mb-1"
+            >Syarat Kosong &amp; Ganda</strong
+          >
+          Mengecek agar tidak ada aturan tanpa syarat atau syarat yang tertulis
+          dua kali.
+        </div>
+        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+          <span
+            class="inline-flex w-6 h-6 rounded-lg bg-blush-100 text-blush-700 font-display font-bold items-center justify-center mb-2"
+            >5</span
+          >
+          <strong class="text-plum-900 block mb-1"
+            >Prioritas Gerbang IPK (P6)</strong
+          >
+          Menjamin pemeriksaan IPK minimum (&lt; 2,75) selalu dijalankan sebelum
+          aturan peminatan lainnya.
+        </div>
+        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+          <span
+            class="inline-flex w-6 h-6 rounded-lg bg-lilac-100 text-lilac-700 font-display font-bold items-center justify-center mb-2"
+            >6</span
+          >
+          <strong class="text-plum-900 block mb-1">Kelengkapan Pedoman</strong>
+          Memastikan seluruh pedoman (termasuk penengah konflik &gt;1 peminatan
+          P5) memiliki aturan aktif.
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Aturan -->
+<div
+  id="modalHapusAturan"
+  onclick="if (event.target === this) tutupModalHapusAturan();"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div
+    class="animate-pop-in bg-white rounded-3xl max-w-sm w-full p-6 border border-cream-300 shadow-soft-lg text-center"
+  >
+    <div
+      class="w-12 h-12 rounded-2xl bg-blush-50 text-blush-500 flex items-center justify-center mx-auto mb-3"
+    >
+      <svg
+        class="w-6 h-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
+        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+      </svg>
+    </div>
+    <h3 class="font-display font-bold text-lg text-plum-900">
+      Arsipkan Aturan
+      <span id="hapusKodeAturan" class="font-mono text-blush-600"></span>?
+    </h3>
+    <p class="text-xs text-plum-500 mt-1.5 leading-relaxed">
+      Aturan <strong id="hapusNamaAturan" class="text-plum-900"></strong> akan
+      diarsipkan dan tidak lagi digunakan dalam perhitungan rekomendasi
+      mahasiswa.
+    </p>
+    <div class="grid grid-cols-2 gap-2.5 mt-5">
+      <button
+        type="button"
+        onclick="tutupModalHapusAturan()"
+        class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200"
+      >
+        Batal
+      </button>
+      <button
+        type="button"
+        onclick="eksekusiHapusAturan()"
+        class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-bold shadow-soft"
+      >
+        Ya, Hapus
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block admin_scripts %}
+<script>
+  let formHapusAturanAktif = null;
+
+  function bukaTabAturan(tab) {
+    const panels = {
+      aturan: document.getElementById("tabPanelAturan"),
+      kesehatan: document.getElementById("tabPanelKesehatan"),
+    };
+    const btns = {
+      aturan: document.getElementById("tabBtnAturan"),
+      kesehatan: document.getElementById("tabBtnKesehatan"),
+    };
+    const activeCls =
+      "min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 font-bold bg-white text-blush-600 shadow-sm border border-blush-200/80";
+    const idleCls =
+      "min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 font-semibold text-plum-600 hover:text-plum-900";
+
+    Object.keys(panels).forEach((k) => {
+      if (!panels[k] || !btns[k]) return;
+      const isTarget = k === tab;
+      panels[k].classList.toggle("hidden", !isTarget);
+      btns[k].className = isTarget ? activeCls : idleCls;
+      btns[k].setAttribute("aria-selected", String(isTarget));
+    });
+
+    if (window.history && window.history.replaceState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      window.history.replaceState({}, "", url.toString());
+    }
+  }
+
+  function mintaHapusAturan(btn) {
+    formHapusAturanAktif = btn.closest("form");
+    document.getElementById("hapusKodeAturan").textContent =
+      btn.dataset.kode || "";
+    document.getElementById("hapusNamaAturan").textContent =
+      btn.dataset.nama || "";
+    const modal = document.getElementById("modalHapusAturan");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  function tutupModalHapusAturan() {
+    const modal = document.getElementById("modalHapusAturan");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  function eksekusiHapusAturan() {
+    if (formHapusAturanAktif) formHapusAturanAktif.submit();
+  }
+
+  function filterAturan(mode, clickedBtn) {
+    document.querySelectorAll(".filter-aturan-btn").forEach((b) => {
+      b.className =
+        "filter-aturan-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-100 text-plum-700 hover:bg-cream-200 transition";
+    });
+    clickedBtn.className =
+      "filter-aturan-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blush-500 text-white shadow-xs transition";
+
+    const cards = document.querySelectorAll(".kartu-aturan");
+    let visible = 0;
+    cards.forEach((c) => {
+      const show = mode === "semua" || c.dataset.aktif === mode;
+      c.classList.toggle("hidden", !show);
+      if (show) visible++;
+    });
+
+    const emptyEl = document.getElementById("emptyFilterAturan");
+    if (emptyEl) emptyEl.classList.toggle("hidden", visible > 0);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") tutupModalHapusAturan();
+  });
+</script>
+{% endblock %}

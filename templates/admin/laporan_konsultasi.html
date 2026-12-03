@@ -1,0 +1,241 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Laporan Rekapitulasi Konsultasi{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  <!-- Header & Tombol Ekspor -->
+  <div class="animate-fade-up flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-peach-700">
+        <span class="w-1.5 h-1.5 rounded-full bg-peach-500"></span>
+        Laporan 01 &middot; Pusat Pelaporan Admin
+      </span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">
+        Laporan Rekapitulasi Konsultasi
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Rekap lengkap seluruh sesi konsultasi mahasiswa beserta angkatan, indeks rumpun Transkrip Nilai, sumber input, dan keputusan akhir.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a
+        href="{{ url_for('admin_laporan_export', jenis='konsultasi', fmt='pdf', **export_params) }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-xs font-bold shadow-glow"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 18 15 15" />
+        </svg>
+        <span>Cetak PDF</span>
+      </a>
+      <a
+        href="{{ url_for('admin_laporan_export', jenis='konsultasi', fmt='excel', **export_params) }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-mint-500 to-mint-600 hover:from-mint-600 hover:to-mint-700 text-white text-xs font-bold shadow-soft"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+        </svg>
+        <span>Export Excel (.xlsx)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Switcher Cepat 3 Laporan -->
+  <div class="animate-fade-up stagger-1 flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <a href="{{ url_for('admin_laporan_konsultasi') }}" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap bg-plum-900 text-white shadow-sm">
+      01. Rekap Konsultasi
+    </a>
+    <a href="{{ url_for('admin_laporan_bimbingan') }}" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap bg-white border border-cream-300 text-plum-700 hover:bg-peach-50 hover:border-peach-200 transition">
+      02. Prioritas Bimbingan PA
+    </a>
+    <a href="{{ url_for('admin_laporan_percakapan') }}" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap bg-white border border-cream-300 text-plum-700 hover:bg-peach-50 hover:border-peach-200 transition">
+      03. Analisis Percakapan AI
+    </a>
+  </div>
+
+  <!-- 4 Kartu KPI -->
+  <div class="animate-fade-up stagger-2 grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white rounded-3xl border border-cream-300 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-plum-500">Total Sesi</p>
+      <p class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">{{ ringkasan.total }}</p>
+      <p class="text-[11px] text-plum-500 mt-0.5">{{ ringkasan.dari_pdf }} dari Transkrip PDF</p>
+    </div>
+    <div class="bg-white rounded-3xl border border-cream-300 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-plum-500">Rata-rata IPK</p>
+      <p class="font-display text-2xl sm:text-3xl font-bold text-lilac-700 mt-1">{{ "%.2f"|format(ringkasan.rata_ipk) }}</p>
+      <p class="text-[11px] text-plum-500 mt-0.5">Dari data terfilter</p>
+    </div>
+    <div class="bg-white rounded-3xl border border-mint-200 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-mint-700">Rekomendasi Tunggal</p>
+      <p class="font-display text-2xl sm:text-3xl font-bold text-mint-700 mt-1">{{ ringkasan.rekomendasi_tunggal }}</p>
+      <p class="text-[11px] text-plum-500 mt-0.5">Lolos 1 jalur peminatan</p>
+    </div>
+    <div class="bg-white rounded-3xl border border-blush-200 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-blush-600">Butuh Bimbingan PA</p>
+      <p class="font-display text-2xl sm:text-3xl font-bold text-blush-600 mt-1">{{ ringkasan.perlu_pa }}</p>
+      <p class="text-[11px] text-plum-500 mt-0.5">IPK / Konflik / Belum memenuhi</p>
+    </div>
+  </div>
+
+  <!-- Panel Pencarian & Filter Lengkap (+ Angkatan) -->
+  <section class="animate-fade-up stagger-3 bg-white rounded-3xl border border-cream-300 p-5 shadow-soft">
+    <form method="GET" action="{{ url_for('admin_laporan_konsultasi') }}" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Kata Kunci</label>
+          <input
+            type="text"
+            name="q"
+            value="{{ filters.q }}"
+            placeholder="Cari NIM, nama, peminatan, atau kode aturan..."
+            class="w-full min-h-[42px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 placeholder:text-plum-300 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none transition"
+          />
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Dari Tanggal</label>
+          <input type="date" name="tgl_mulai" value="{{ filters.tgl_mulai }}" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none" />
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Sampai Tanggal</label>
+          <input type="date" name="tgl_selesai" value="{{ filters.tgl_selesai }}" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none" />
+        </div>
+
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Status Keputusan</label>
+          <select name="status" class="w-full min-h-[42px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Status</option>
+            <option value="rekomendasi_tunggal" {{ 'selected' if filters.status == 'rekomendasi_tunggal' }}>Rekomendasi Tunggal</option>
+            <option value="konsultasi_konflik" {{ 'selected' if filters.status == 'konsultasi_konflik' }}>Konflik Multi-Peminatan (P5)</option>
+            <option value="konsultasi_ipk" {{ 'selected' if filters.status == 'konsultasi_ipk' }}>Prioritas IPK &lt; 2,75 (P7)</option>
+            <option value="konsultasi_belum_memenuhi" {{ 'selected' if filters.status == 'konsultasi_belum_memenuhi' }}>Belum Memenuhi Syarat</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Angkatan</label>
+          <select name="angkatan" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Angkatan</option>
+            {% for angk in angkatan_list %}
+            <option value="{{ angk }}" {{ 'selected' if filters.angkatan == (angk|string) }}>Angkatan {{ angk }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Semester</label>
+          <select name="semester" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Semester</option>
+            {% for s in range(1, 9) %}
+            <option value="{{ s }}" {{ 'selected' if filters.semester == (s|string) }}>Semester {{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Sumber Input Nilai</label>
+          <select name="sumber" class="w-full min-h-[42px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Sumber</option>
+            <option value="pdf_transkrip" {{ 'selected' if filters.sumber == 'pdf_transkrip' }}>Upload Transkrip PDF SIA</option>
+            <option value="manual_khs" {{ 'selected' if filters.sumber == 'manual_khs' }}>Input Manual Transkrip Nilai</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-5 flex items-end justify-end gap-2.5">
+          {% if export_params %}
+          <a href="{{ url_for('admin_laporan_konsultasi') }}" class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 bg-white text-plum-700 text-xs font-semibold hover:bg-cream-200 inline-flex items-center justify-center">
+            Reset Filter
+          </a>
+          {% endif %}
+          <button type="submit" class="btn-bouncy min-h-[42px] px-6 py-2 rounded-2xl bg-plum-900 hover:bg-blush-600 text-white text-xs font-bold shadow-sm transition">
+            Terapkan Pencarian
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-cream-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-plum-500">
+        <span><strong>Filter Aktif:</strong> {{ ringkasan.filter_teks }}</span>
+        <span>Hasil cetak PDF &amp; Excel otomatis mengikuti filter yang diterapkan.</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Tabel Laporan Clean -->
+  <section class="animate-fade-up stagger-4 bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft">
+    {% if rows %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-plum-900 text-white uppercase tracking-wider text-[10.5px]">
+          <tr>
+            <th class="px-3.5 py-3.5 text-center font-bold">No</th>
+            <th class="px-3.5 py-3.5 font-bold whitespace-nowrap">Waktu</th>
+            <th class="px-4 py-3.5 font-bold">Mahasiswa</th>
+            <th class="px-3 py-3.5 text-center font-bold">Angk</th>
+            <th class="px-3 py-3.5 text-center font-bold">Smt</th>
+            <th class="px-3 py-3.5 text-center font-bold">IPK</th>
+            <th class="px-2.5 py-3.5 text-center font-bold">Data</th>
+            <th class="px-2.5 py-3.5 text-center font-bold">AI</th>
+            <th class="px-2.5 py-3.5 text-center font-bold">Web</th>
+            <th class="px-2.5 py-3.5 text-center font-bold">IMK</th>
+            <th class="px-3 py-3.5 text-center font-bold">Sumber</th>
+            <th class="px-4 py-3.5 font-bold">Hasil Keputusan</th>
+            <th class="px-4 py-3.5 text-right font-bold">Audit</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-cream-200">
+          {% for r in rows %}
+          <tr class="hover:bg-blush-50/40 transition-colors">
+            <td class="px-3.5 py-3.5 text-center font-semibold text-plum-500">{{ loop.index }}</td>
+            <td class="px-3.5 py-3.5 text-plum-700 whitespace-nowrap">{{ r.created_at.strftime('%d %b %Y %H:%M') }}</td>
+            <td class="px-4 py-3.5">
+              <p class="font-bold text-plum-900">{{ r.nama_lengkap }}</p>
+              <p class="font-mono text-[11px] text-plum-500">{{ r.nim }}</p>
+            </td>
+            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-lg bg-lilac-50 text-lilac-700 border border-lilac-200/70 font-bold">{{ r.angkatan }}</span>
+            </td>
+            <td class="px-3 py-3.5 text-center font-semibold text-plum-700">{{ r.semester }}</td>
+            <td class="px-3 py-3.5 text-center">
+              <span class="px-2 py-0.5 rounded-lg font-bold {{ 'bg-blush-100 text-blush-700' if r.fakta.ipk < 2.75 else 'bg-cream-200 text-plum-900' }}">
+                {{ "%.2f"|format(r.fakta.ipk) }}
+              </span>
+            </td>
+            <td class="px-2.5 py-3.5 text-center font-mono text-plum-700">{{ "%.2f"|format(r.fakta.rata_data) }}</td>
+            <td class="px-2.5 py-3.5 text-center font-mono text-plum-700">{{ "%.2f"|format(r.fakta.rata_algoritma_ai) }}</td>
+            <td class="px-2.5 py-3.5 text-center font-mono text-plum-700">{{ "%.2f"|format(r.fakta.rata_rpl_cloud) }}</td>
+            <td class="px-2.5 py-3.5 text-center font-mono text-plum-700">{{ "%.2f"|format(r.fakta.get('nilai_imk', 0)|float) }}</td>
+            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ 'bg-lilac-100 text-lilac-700' if r.sumber_input == 'pdf_transkrip' else 'bg-cream-200 text-plum-700' }}">
+                {{ r.sumber_label }}
+              </span>
+            </td>
+            <td class="px-4 py-3.5">
+              <p class="font-bold text-plum-900">{{ r.hasil_keputusan }}</p>
+              <p class="text-[11px] text-plum-500 mt-0.5">
+                <span class="font-mono font-semibold text-lilac-700">{{ r.aturan_teks }}</span> &middot; {{ r.status_label }}
+              </p>
+            </td>
+            <td class="px-4 py-3.5 text-right whitespace-nowrap">
+              <a href="{{ url_for('admin_monitoring_detail', riwayat_id=r.id) }}" class="font-bold text-blush-600 hover:underline">Detail &rarr;</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-12 text-center">
+      <p class="font-display font-bold text-base text-plum-900">Tidak Ada Data Laporan</p>
+      <p class="text-xs text-plum-500 mt-1">Ubah rentang tanggal, angkatan, atau kriteria filter untuk menampilkan data konsultasi.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

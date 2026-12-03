@@ -1,0 +1,763 @@
+{% extends "mahasiswa/base_mahasiswa.html" %} {% block mhs_title %}Formulir
+Konsultasi Transkrip Nilai{% endblock %} {% block mhs_topbar_title %}Mulai
+Konsultasi{% endblock %} {% macro pilih_huruf(name, label, sublabel='') %}
+<div class="group">
+  <label
+    for="mk_{{ name }}"
+    class="block text-xs font-semibold text-plum-700 mb-1.5 leading-snug"
+  >
+    {{ label }} {% if sublabel %}<span class="text-plum-500 font-normal"
+      >({{ sublabel }})</span
+    >{% endif %}
+  </label>
+  <select
+    name="{{ name }}"
+    id="mk_{{ name }}"
+    required
+    onchange="updatePratinjau()"
+    class="mk-select w-full min-h-[44px] px-3.5 py-2.5 rounded-2xl border border-cream-300 text-sm text-plum-900 bg-cream-50 hover:border-blush-300 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:border-blush-400 focus:outline-none transition"
+  >
+    <option value="" disabled selected>-- Pilih Nilai Huruf --</option>
+    <option value="A">A (4.00)</option>
+    <option value="B">B (3.00)</option>
+    <option value="C">C (2.00)</option>
+    <option value="D">D (1.00)</option>
+    <option value="E">E (0.00)</option>
+  </select>
+</div>
+{% endmacro %} {% block mhs_content %}
+<div class="max-w-5xl mx-auto space-y-6">
+  <!-- Header Halaman -->
+  <div
+    class="animate-fade-up flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+  >
+    <div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900">
+        Konsultasi Peminatan Skripsi
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Unggah PDF Transkrip Sementara SIA biar otomatis terisi, atau pilih
+        nilai huruf Transkrip Nilai secara manual di bawah.
+      </p>
+    </div>
+    <div
+      class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-cream-300 text-xs font-semibold text-plum-700 self-start sm:self-auto shrink-0 shadow-xs"
+    >
+      <span class="w-2 h-2 rounded-full bg-blush-400"></span>
+      <span>Progres Transkrip Nilai:</span>
+      <span id="progresMk" class="font-bold text-blush-600">0/10 MK</span>
+    </div>
+  </div>
+
+  <!-- KARTU UPLOAD PDF TRANSKRIP (AUTO-FILL DROPZONE IMUT) -->
+  <section
+    class="animate-fade-up stagger-1 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-blush-100/90 via-white to-lilac-100/90 border border-blush-200/80 shadow-soft"
+  >
+    <div
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+    >
+      <div class="max-w-lg">
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-blush-600 text-[11px] font-bold border border-blush-200 shadow-xs"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 2l2.1 6.2L20.5 10l-6.4 1.8L12 18l-2.1-6.2L3.5 10l6.4-1.8L12 2z"
+            />
+          </svg>
+          Isi Otomatis dari PDF
+        </span>
+        <h2
+          class="font-display font-bold text-lg sm:text-xl text-plum-900 mt-2.5"
+        >
+          Unggah Transkrip Nilai Sementara (PDF SIA)
+        </h2>
+        <p class="text-xs text-plum-700 mt-1.5 leading-relaxed">
+          Sistem akan membaca IPK &amp; 10 nilai mata kuliah prasyarat secara
+          otomatis ke formulir di bawah agar bisa langsung kamu periksa. File
+          PDF hanya dibaca di memori dan
+          <strong>tidak disimpan di server</strong>.
+        </p>
+      </div>
+
+      <!-- Dropzone Interaktif -->
+      <div class="w-full lg:w-[370px] shrink-0 space-y-2.5">
+        <label
+          id="pdfDropzone"
+          for="inputFilePdf"
+          class="block cursor-pointer rounded-2xl border-2 border-dashed border-blush-300 bg-white/85 hover:bg-white hover:border-blush-500 p-4 text-center transition-all duration-200"
+        >
+          <input
+            type="file"
+            id="inputFilePdf"
+            accept=".pdf,application/pdf"
+            class="sr-only"
+          />
+          <div class="flex flex-col items-center gap-1.5">
+            <span
+              class="w-10 h-10 rounded-2xl bg-blush-50 text-blush-500 flex items-center justify-center"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </span>
+            <p
+              id="labelNamaPdf"
+              class="text-xs font-bold text-plum-900 truncate max-w-full px-2"
+            >
+              Klik untuk pilih atau tarik file PDF ke sini
+            </p>
+            <p class="text-[11px] text-plum-500">Format .pdf dari Portal SIA</p>
+          </div>
+        </label>
+
+        <button
+          type="button"
+          id="btnEkstrakPdf"
+          onclick="ekstrakTranskrip()"
+          class="btn-bouncy w-full min-h-[44px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-lilac-500 hover:from-blush-600 hover:to-lilac-600 disabled:opacity-60 text-white text-xs font-bold shadow-soft flex items-center justify-center gap-2"
+        >
+          <span
+            id="pdfSpinner"
+            class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"
+          ></span>
+          <span id="btnEkstrakText">Baca &amp; Isi Nilai Otomatis</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Area Status Hasil Ekstraksi -->
+    <div
+      id="boxStatusPdf"
+      class="hidden mt-4 p-3.5 rounded-2xl text-xs border animate-pop-in"
+    ></div>
+  </section>
+
+  <!-- Bar Pratinjau Indeks Rumpun Live (Kompak & Responsif di Mobile) -->
+  <div
+    class="sticky top-[68px] z-20 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-cream-300 shadow-soft"
+  >
+    <div class="flex md:grid md:grid-cols-4 gap-2 overflow-x-auto no-scrollbar">
+      <div
+        id="pill_data"
+        class="min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-cream-200/75 border border-cream-300/70 transition-colors"
+      >
+        <div
+          class="flex items-center justify-between gap-1 text-[11px] text-plum-500"
+        >
+          <span class="font-semibold truncate">Data &amp; Analitik</span>
+          <span class="shrink-0">&ge;3.50</span>
+        </div>
+        <p
+          id="prev_data"
+          class="font-display text-base font-bold text-plum-900 leading-tight mt-0.5"
+        >
+          0.00
+        </p>
+      </div>
+
+      <div
+        id="pill_ai"
+        class="min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-cream-200/75 border border-cream-300/70 transition-colors"
+      >
+        <div
+          class="flex items-center justify-between gap-1 text-[11px] text-plum-500"
+        >
+          <span class="font-semibold truncate">AI &amp; Expert System</span>
+          <span class="shrink-0">&ge;3.67</span>
+        </div>
+        <p
+          id="prev_ai"
+          class="font-display text-base font-bold text-plum-900 leading-tight mt-0.5"
+        >
+          0.00
+        </p>
+      </div>
+
+      <div
+        id="pill_rpl"
+        class="min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-cream-200/75 border border-cream-300/70 transition-colors"
+      >
+        <div
+          class="flex items-center justify-between gap-1 text-[11px] text-plum-500"
+        >
+          <span class="font-semibold truncate">Web &amp; Cloud</span>
+          <span class="shrink-0">&ge;3.67</span>
+        </div>
+        <p
+          id="prev_rpl"
+          class="font-display text-base font-bold text-plum-900 leading-tight mt-0.5"
+        >
+          0.00
+        </p>
+      </div>
+
+      <div
+        id="pill_imk"
+        class="min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-cream-200/75 border border-cream-300/70 transition-colors"
+      >
+        <div
+          class="flex items-center justify-between gap-1 text-[11px] text-plum-500"
+        >
+          <span class="font-semibold truncate">IMK &amp; Multimedia</span>
+          <span class="shrink-0">&ge;3.00</span>
+        </div>
+        <p
+          id="prev_imk"
+          class="font-display text-base font-bold text-plum-900 leading-tight mt-0.5"
+        >
+          0.00
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulir Utama -->
+  <form
+    action="{{ url_for('mahasiswa_konsultasi') }}"
+    method="POST"
+    class="space-y-5"
+  >
+    <input
+      type="hidden"
+      name="sumber_input"
+      id="inputSumber"
+      value="manual_khs"
+    />
+
+    <!-- 1. IPK -->
+    <section
+      class="animate-fade-up stagger-2 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xs"
+    >
+      <div class="flex items-start gap-3 mb-4">
+        <span
+          class="w-8 h-8 rounded-xl bg-blush-100 text-blush-600 font-display font-bold text-sm flex items-center justify-center shrink-0"
+          >1</span
+        >
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-plum-900">
+            IPK Kumulatif Saat Ini
+          </h2>
+          <p class="text-xs text-plum-500 mt-0.5">
+            Jika IPK masih di bawah 2,75, sistem akan menyarankan fokus diskusi
+            perbaikan studi bersama Dosen PA terlebih dahulu.
+          </p>
+        </div>
+      </div>
+      <div class="max-w-xs">
+        <label
+          for="input_ipk"
+          class="block text-xs font-semibold text-plum-700 mb-1.5"
+        >
+          Nilai IPK (skala 0.00 – 4.00)
+        </label>
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          max="4"
+          name="ipk"
+          id="input_ipk"
+          required
+          placeholder="Contoh: 3.45"
+          class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm font-semibold text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:border-blush-400 focus:outline-none transition"
+        />
+      </div>
+    </section>
+
+    <!-- 2. Fondasi Logika, Data & Sistem (Smt 1-3) -->
+    <section
+      class="animate-fade-up stagger-3 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xs"
+    >
+      <div class="flex items-start gap-3 mb-5">
+        <span
+          class="w-8 h-8 rounded-xl bg-lilac-100 text-lilac-600 font-display font-bold text-sm flex items-center justify-center shrink-0"
+          >2</span
+        >
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-plum-900">
+            Mata Kuliah Dasar (Semester 1–3)
+          </h2>
+          <p class="text-xs text-plum-500 mt-0.5">
+            Pilih huruf mutu Transkrip Nilai untuk mata kuliah fondasi logika,
+            basis data, dan sistem berikut.
+          </p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {{ pilih_huruf('matematika_diskrit', 'Matematika Diskrit', 'Smt 1') }}
+        {{ pilih_huruf('algoritma_pemrograman', 'Algoritma & Pemrograman
+        Terstruktur', 'Smt 1') }} {{ pilih_huruf('struktur_data', 'Struktur
+        Data', 'Smt 2') }} {{ pilih_huruf('sistem_basis_data', 'Sistem Basis
+        Data / SMBD', 'Smt 2/3') }} {{ pilih_huruf('sistem_operasi', 'Sistem
+        Operasi', 'Smt 2') }} {{ pilih_huruf('statistika', 'Statistika dan
+        Probabilitas', 'Smt 2/4') }} {{ pilih_huruf('imk', 'Interaksi Manusia &
+        Komputer (IMK)', 'Smt 3/4') }}
+      </div>
+    </section>
+
+    <!-- 3. Mata Kuliah Pengembangan Sistem (Smt 4) -->
+    <section
+      class="animate-fade-up stagger-4 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xs"
+    >
+      <div class="flex items-start gap-3 mb-5">
+        <span
+          class="w-8 h-8 rounded-xl bg-peach-100 text-peach-700 font-display font-bold text-sm flex items-center justify-center shrink-0"
+          >3</span
+        >
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-plum-900">
+            Mata Kuliah Pengembangan Sistem (Semester 4)
+          </h2>
+          <p class="text-xs text-plum-500 mt-0.5">
+            Digunakan untuk melihat kesiapan di bidang rekayasa perangkat lunak,
+            aplikasi web, cloud computing, dan SIG.
+          </p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {{ pilih_huruf('apsi', 'Analisis & Perancangan SI (APSI)', 'Smt 4') }}
+        {{ pilih_huruf('pbwb', 'Pemrograman Berbasis Web Dasar (PBWB)', 'Smt 4')
+        }} {{ pilih_huruf('pbo', 'Pemrograman Berorientasi Objek (PBO)', 'Smt
+        3/4') }}
+      </div>
+    </section>
+
+    <!-- 4 & 5. Pendukung Non-Nilai -->
+    <div class="grid md:grid-cols-2 gap-5 animate-fade-up stagger-5">
+      <section
+        class="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 space-y-3 shadow-xs"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-7 h-7 rounded-xl bg-blush-100 text-blush-600 font-display font-bold text-xs flex items-center justify-center shrink-0"
+              >4</span
+            >
+            <h2
+              class="font-display font-bold text-plum-900 text-sm sm:text-base"
+            >
+              Portofolio Desain / Multimedia
+            </h2>
+          </div>
+          <span
+            class="px-2.5 py-0.5 rounded-full bg-blush-50 text-blush-600 text-[11px] font-semibold border border-blush-200/70 shrink-0"
+          >
+            Path 4
+          </span>
+        </div>
+        <label
+          for="selPortofolio"
+          class="block text-xs text-plum-700 leading-relaxed"
+        >
+          Apakah kamu sudah punya portofolio atau sertifikat di bidang Desain
+          UI/UX atau Multimedia?
+        </label>
+        <select
+          id="selPortofolio"
+          name="portofolio_multimedia"
+          class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl border border-cream-300 text-sm bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none transition"
+        >
+          <option value="0">Belum Memiliki</option>
+          <option value="1">Ya, Memiliki Portofolio / Sertifikat</option>
+        </select>
+      </section>
+
+      <section
+        class="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 space-y-3 shadow-xs"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-7 h-7 rounded-xl bg-lilac-100 text-lilac-600 font-display font-bold text-xs flex items-center justify-center shrink-0"
+              >5</span
+            >
+            <h2
+              class="font-display font-bold text-plum-900 text-sm sm:text-base"
+            >
+              Pengalaman Magang di Perusahaan / Bidang IT
+            </h2>
+          </div>
+          <span
+            class="px-2.5 py-0.5 rounded-full bg-lilac-50 text-lilac-700 text-[11px] font-semibold border border-lilac-200/70 shrink-0"
+          >
+            Penguat Path 3
+          </span>
+        </div>
+        <label
+          for="selMagang"
+          class="block text-xs text-plum-700 leading-relaxed"
+        >
+          Apakah kamu pernah magang, kerja praktik, atau terlibat proyek
+          pengembangan aplikasi/web di perusahaan IT atau divisi IT?
+        </label>
+        <select
+          id="selMagang"
+          name="magang_it"
+          class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl border border-cream-300 text-sm bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-lilac-300 focus:outline-none transition"
+        >
+          <option value="0">Belum Pernah</option>
+          <option value="1">Ya, Pernah Magang / Kerja Praktik IT</option>
+        </select>
+      </section>
+    </div>
+
+    <!-- 6. Advisori Transisi Semester 5+ (Opsional) -->
+    <section
+      class="animate-fade-up stagger-6 rounded-3xl border border-peach-200 bg-gradient-to-br from-peach-50 via-white to-blush-50/60 p-5 sm:p-6 space-y-4"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="flex items-start gap-3">
+          <span
+            class="w-8 h-8 rounded-xl bg-peach-100 text-peach-700 font-display font-bold text-sm flex items-center justify-center shrink-0"
+            >6</span
+          >
+          <div>
+            <h2 class="font-display font-bold text-plum-900 text-base">
+              Sudah Mengambil Jalur Mata Kuliah Peminatan? (Khusus Semester 5+)
+            </h2>
+            <p class="text-xs text-plum-700 mt-0.5 leading-relaxed">
+              Bagian ini opsional. Isi jika kamu sudah mengambil Mata Kuliah
+              Peminatan tertentu namun masih ragu untuk menjadikannya topik
+              skripsi.
+            </p>
+          </div>
+        </div>
+        <span
+          class="px-3 py-1 rounded-full bg-white text-peach-700 text-[11px] font-bold border border-peach-200"
+        >
+          Opsional Smt 5+
+        </span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 items-center">
+        <div>
+          <label
+            for="status_mkp_berjalan"
+            class="block text-xs font-semibold text-plum-700 mb-1.5"
+          >
+            Jalur Mata Kuliah Peminatan yang Sedang / Sudah Diambil
+          </label>
+          <select
+            name="status_mkp_berjalan"
+            id="status_mkp_berjalan"
+            onchange="toggleCheckboxTransisi()"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-2xl border border-peach-200 text-sm bg-white text-plum-900 focus:ring-2 focus:ring-peach-300 focus:outline-none transition"
+          >
+            <option value="">
+              Belum Mengambil Mata Kuliah Peminatan (Semester 1–4)
+            </option>
+            {% for path in pilihan_mkp_berjalan %}
+            <option value="{{ path }}">{{ path }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div
+          id="wrapTransisiSkripsi"
+          class="hidden pt-1 md:pt-5 animate-pop-in"
+        >
+          <label
+            class="flex items-start gap-3 cursor-pointer bg-white p-3.5 rounded-2xl border border-peach-200 hover:border-blush-300 transition"
+          >
+            <input
+              type="checkbox"
+              name="ingin_transisi_skripsi"
+              id="cbTransisi"
+              value="1"
+              class="mt-0.5 h-5 w-5 rounded-md border-peach-300 text-blush-500 focus:ring-blush-300"
+            />
+            <span class="text-xs text-plum-700 leading-relaxed">
+              <strong class="text-plum-900"
+                >Saya merasa kurang cocok dengan jalur ini</strong
+              >
+              dan ingin rekomendasi 3 strategi aman transisi atau ide skripsi
+              <em>hybrid</em>.
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tombol Aksi -->
+    <div
+      class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2 pb-4"
+    >
+      <a
+        href="{{ url_for('mahasiswa_dashboard') }}"
+        class="btn-bouncy min-h-[48px] px-5 py-3 rounded-2xl border border-cream-300 bg-white text-plum-700 text-sm font-semibold hover:bg-cream-200 text-center inline-flex items-center justify-center"
+      >
+        Batal
+      </a>
+      <button
+        type="submit"
+        class="btn-bouncy min-h-[48px] px-7 py-3 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-sm font-bold shadow-glow inline-flex items-center justify-center gap-2"
+      >
+        <span>Lihat Rekomendasi Peminatanku</span>
+        <span>&rarr;</span>
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %} {% block mhs_scripts %}
+<script>
+  const BOBOT = { A: 4.0, B: 3.0, C: 2.0, D: 1.0, E: 0.0 };
+  const SEMUA_MK = [
+    "matematika_diskrit",
+    "algoritma_pemrograman",
+    "struktur_data",
+    "sistem_basis_data",
+    "sistem_operasi",
+    "statistika",
+    "imk",
+    "apsi",
+    "pbwb",
+    "pbo",
+  ];
+  const MK_DIABAIKAN = new Set(["tata_kelola_ti", "erp"]);
+
+  function getBobot(id) {
+    const val = document.getElementById("mk_" + id)?.value;
+    return val in BOBOT ? BOBOT[val] : null;
+  }
+
+  function avgIds(ids) {
+    const vals = ids.map(getBobot).filter((v) => v !== null);
+    if (vals.length === 0) return null;
+    const sum = vals.reduce((a, b) => a + b, 0);
+    return sum / vals.length;
+  }
+
+  function setPillStatus(pillId, textId, val, threshold) {
+    const elText = document.getElementById(textId);
+    const elPill = document.getElementById(pillId);
+    if (!elText || !elPill) return;
+
+    if (val === null) {
+      elText.textContent = "0.00";
+      elText.className =
+        "font-display text-base font-bold text-plum-900 leading-tight mt-0.5";
+      elPill.className =
+        "min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-cream-200/75 border border-cream-300/70 transition-colors";
+      return;
+    }
+
+    elText.textContent = val.toFixed(2);
+    if (val >= threshold) {
+      elText.className =
+        "font-display text-base font-bold text-mint-700 leading-tight mt-0.5";
+      elPill.className =
+        "min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-mint-50 border border-mint-200 transition-colors";
+    } else {
+      elText.className =
+        "font-display text-base font-bold text-blush-600 leading-tight mt-0.5";
+      elPill.className =
+        "min-w-[148px] md:min-w-0 flex-1 rounded-xl px-3 py-2 bg-blush-50/70 border border-blush-200 transition-colors";
+    }
+  }
+
+  function updatePratinjau() {
+    setPillStatus(
+      "pill_data",
+      "prev_data",
+      avgIds(["statistika", "sistem_basis_data", "matematika_diskrit"]),
+      3.5,
+    );
+    setPillStatus(
+      "pill_ai",
+      "prev_ai",
+      avgIds(["matematika_diskrit", "algoritma_pemrograman", "struktur_data"]),
+      3.67,
+    );
+    setPillStatus(
+      "pill_rpl",
+      "prev_rpl",
+      avgIds(["pbwb", "pbo", "apsi"]),
+      3.67,
+    );
+    setPillStatus("pill_imk", "prev_imk", getBobot("imk"), 3.0);
+
+    const terisi = SEMUA_MK.filter((id) => getBobot(id) !== null).length;
+    const progEl = document.getElementById("progresMk");
+    if (progEl) {
+      progEl.textContent = `${terisi}/10 MK`;
+      progEl.className =
+        terisi === 10 ? "font-bold text-mint-700" : "font-bold text-blush-600";
+    }
+  }
+
+  function toggleCheckboxTransisi() {
+    const val = document.getElementById("status_mkp_berjalan").value;
+    const wrap = document.getElementById("wrapTransisiSkripsi");
+    const cb = document.getElementById("cbTransisi");
+    if (val) {
+      wrap.classList.remove("hidden");
+    } else {
+      wrap.classList.add("hidden");
+      cb.checked = false;
+    }
+  }
+
+  // Interaksi Dropzone PDF (Klik + Drag & Drop)
+  const inputFilePdf = document.getElementById("inputFilePdf");
+  const pdfDropzone = document.getElementById("pdfDropzone");
+  const labelNamaPdf = document.getElementById("labelNamaPdf");
+
+  function tampilkanNamaPdf() {
+    if (inputFilePdf.files && inputFilePdf.files.length > 0) {
+      labelNamaPdf.textContent = inputFilePdf.files[0].name;
+      pdfDropzone.classList.add("border-blush-500", "bg-blush-50/40");
+    }
+  }
+
+  inputFilePdf.addEventListener("change", tampilkanNamaPdf);
+
+  ["dragenter", "dragover"].forEach((evt) => {
+    pdfDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      pdfDropzone.classList.add(
+        "border-blush-500",
+        "bg-blush-50/70",
+        "scale-[1.01]",
+      );
+    });
+  });
+
+  ["dragleave", "drop"].forEach((evt) => {
+    pdfDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      pdfDropzone.classList.remove("scale-[1.01]");
+    });
+  });
+
+  pdfDropzone.addEventListener("drop", (e) => {
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      inputFilePdf.files = files;
+      tampilkanNamaPdf();
+    }
+  });
+
+  async function ekstrakTranskrip() {
+    const fileInput = document.getElementById("inputFilePdf");
+    const btn = document.getElementById("btnEkstrakPdf");
+    const btnText = document.getElementById("btnEkstrakText");
+    const spinner = document.getElementById("pdfSpinner");
+    const box = document.getElementById("boxStatusPdf");
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+      box.className =
+        "mt-4 p-3.5 rounded-2xl text-xs border bg-blush-50 border-blush-300 text-blush-800 animate-pop-in";
+      box.textContent =
+        "Pilih file PDF Transkrip Nilai terlebih dahulu ya, sebelum klik tombol baca otomatis.";
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file_transkrip", fileInput.files[0]);
+
+    btn.disabled = true;
+    spinner.classList.remove("hidden");
+    btnText.textContent = "Sedang membaca PDF...";
+    box.className =
+      "mt-4 p-3.5 rounded-2xl text-xs border bg-white/90 border-lilac-200 text-plum-700 animate-pop-in";
+    box.textContent =
+      "Sebentar ya, sistem sedang membaca IPK dan daftar nilai dari file PDF-mu...";
+
+    try {
+      const resp = await fetch("{{ url_for('api_parse_transkrip') }}", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await resp.json();
+
+      if (!resp.ok || !data.sukses) {
+        box.className =
+          "mt-4 p-3.5 rounded-2xl text-xs border bg-blush-50 border-blush-300 text-blush-800 animate-pop-in";
+        box.textContent =
+          data.pesan ||
+          "File PDF belum berhasil dibaca. Kamu tetap bisa mengisi nilai secara manual di bawah.";
+        return;
+      }
+
+      // Isi IPK otomatis
+      if (data.ipk !== null && data.ipk !== undefined) {
+        const ipkEl = document.getElementById("input_ipk");
+        ipkEl.value = Number(data.ipk).toFixed(2);
+        ipkEl.classList.add("border-mint-500", "bg-mint-50/70");
+      }
+
+      // Isi 10 dropdown Transkrip Nilai otomatis
+      Object.entries(data.nilai_mk || {}).forEach(([key, huruf]) => {
+        if (MK_DIABAIKAN.has(key)) return;
+        const sel = document.getElementById("mk_" + key);
+        if (sel) {
+          sel.value = huruf;
+          sel.classList.add("border-mint-500", "bg-mint-50/70");
+        }
+      });
+
+      // Tandai sumber input = pdf_transkrip
+      document.getElementById("inputSumber").value = "pdf_transkrip";
+
+      // Jika Mata Kuliah Peminatan Smt 5+ terdeteksi di transkrip, pilih otomatis
+      let mkpTerdeteksi = data.mkp_terdeteksi || "";
+      if (mkpTerdeteksi) {
+        mkpTerdeteksi = mkpTerdeteksi.replace(
+          /Kecerdasan\s+Buatan\s*(?:&|dan)\s*Sistem\s+Cerdas/gi,
+          "Artificial Intelligence & Expert System",
+        );
+        const selMkp = document.getElementById("status_mkp_berjalan");
+        selMkp.value = mkpTerdeteksi;
+        toggleCheckboxTransisi();
+      }
+
+      updatePratinjau();
+
+      const mkKurang = (data.mk_belum_ditemukan || []).filter((m) => {
+        const k = String(m.key || m.kode || "").toLowerCase();
+        const l = String(m.label || "").toLowerCase();
+        return (
+          !MK_DIABAIKAN.has(k) &&
+          !l.includes("tata kelola") &&
+          !l.includes("erp")
+        );
+      });
+
+      let htmlMsg = `<p class="font-bold text-mint-700">${data.pesan}</p>`;
+      if (mkpTerdeteksi) {
+        htmlMsg += `<p class="mt-1 text-peach-700">Jalur Mata Kuliah Peminatan berjalan ikut terdeteksi: <strong>${mkpTerdeteksi}</strong> (sudah dipilih di Bagian 6).</p>`;
+      }
+      if (mkKurang.length > 0) {
+        const daftarKurang = mkKurang.map((m) => m.label).join(", ");
+        htmlMsg += `<p class="mt-1 text-peach-700">Mata kuliah yang belum terbaca di PDF (silakan lengkapi manual): <strong>${daftarKurang}</strong>.</p>`;
+      } else {
+        htmlMsg += `<p class="mt-1 text-plum-700">Yeay! Semua 10 nilai prasyarat terisi otomatis. Periksa kembali lalu lengkapi Bagian 4–6 sebelum memproses rekomendasi.</p>`;
+      }
+
+      box.className =
+        "mt-4 p-3.5 rounded-2xl text-xs border bg-mint-50 border-mint-200 text-plum-900 animate-pop-in";
+      box.innerHTML = htmlMsg;
+    } catch (err) {
+      box.className =
+        "mt-4 p-3.5 rounded-2xl text-xs border bg-blush-50 border-blush-300 text-blush-800 animate-pop-in";
+      box.textContent =
+        "Koneksi terganggu saat membaca PDF. Silakan coba klik ulang ya.";
+    } finally {
+      btn.disabled = false;
+      spinner.classList.add("hidden");
+      btnText.textContent = "Baca & Isi Nilai Otomatis";
+    }
+  }
+</script>
+{% endblock %}

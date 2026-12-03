@@ -1,0 +1,587 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Laporan Analisis Percakapan AI{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  <!-- Header & Tombol Ekspor -->
+  <div class="animate-fade-up flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-peach-700">
+        <span class="w-1.5 h-1.5 rounded-full bg-peach-500"></span>
+        Laporan 03 &middot; Wawasan Kolektif Admin Prodi
+      </span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">
+        Laporan Analisis Percakapan AI
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Sintesis kolektif ringkasan, pola kendala, dan rekomendasi kebijakan Admin Prodi dari seluruh percakapan mahasiswa sesuai filter aktif.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a
+        href="{{ url_for('admin_laporan_export', jenis='percakapan', fmt='pdf', **export_params) }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-xs font-bold shadow-glow"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 18 15 15" />
+        </svg>
+        <span>Cetak PDF</span>
+      </a>
+      <a
+        href="{{ url_for('admin_laporan_export', jenis='percakapan', fmt='excel', **export_params) }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-mint-500 to-mint-600 hover:from-mint-600 hover:to-mint-700 text-white text-xs font-bold shadow-soft"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+        </svg>
+        <span>Export Excel (.xlsx)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Switcher Cepat 3 Laporan -->
+  <div class="animate-fade-up stagger-1 flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <a href="{{ url_for('admin_laporan_konsultasi') }}" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap bg-white border border-cream-300 text-plum-700 hover:bg-peach-50 hover:border-peach-200 transition">
+      01. Rekap Konsultasi
+    </a>
+    <a href="{{ url_for('admin_laporan_bimbingan') }}" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap bg-white border border-cream-300 text-plum-700 hover:bg-peach-50 hover:border-peach-200 transition">
+      02. Prioritas Bimbingan PA
+    </a>
+    <a href="{{ url_for('admin_laporan_percakapan') }}" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap bg-plum-900 text-white shadow-sm">
+      03. Analisis Percakapan AI
+    </a>
+  </div>
+
+  <!-- 4 Kartu KPI Dinamis -->
+  <div class="animate-fade-up stagger-2 grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white rounded-3xl border border-cream-300 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-plum-500">Sesi Terfilter</p>
+      <p class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">{{ ringkasan.total_sesi }}</p>
+      <p class="text-[11px] text-plum-500 mt-0.5">{{ ringkasan.total_pesan }} total pesan chat</p>
+    </div>
+
+    <div class="bg-white rounded-3xl border {{ 'border-mint-200' if ringkasan.status_agregat == 'terkini' else 'border-peach-200' }} p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-plum-500">Status Analisis</p>
+      <p class="font-display text-lg sm:text-xl font-bold mt-2 {{ 'text-mint-700' if ringkasan.status_agregat == 'terkini' else ('text-peach-700' if ringkasan.status_agregat in ('belum', 'perlu_perbarui') else 'text-plum-500') }}">
+        {% if ringkasan.status_agregat == 'terkini' %}Terkini
+        {% elif ringkasan.status_agregat == 'perlu_perbarui' %}Perlu Diperbarui
+        {% elif ringkasan.status_agregat == 'belum' %}Belum Dianalisis
+        {% else %}Belum Ada Chat{% endif %}
+      </p>
+      <p class="text-[11px] text-plum-500 mt-0.5">Smart Cache MySQL</p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-blush-200 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-blush-600">Urgensi Tinggi</p>
+      <p class="font-display text-2xl sm:text-3xl font-bold text-blush-600 mt-1">{{ ringkasan.urgensi_tinggi }}</p>
+      <p class="text-[11px] text-plum-500 mt-0.5">Sesi butuh perhatian cepat</p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-lilac-200 p-5 shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-lilac-700">Kendala Dominan</p>
+      <p class="font-display text-sm sm:text-base font-bold text-plum-900 mt-2 leading-snug">
+        {{ ringkasan.kategori_dominan }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Panel Filter Lengkap (+ Angkatan) -->
+  <section class="animate-fade-up stagger-3 bg-white rounded-3xl border border-cream-300 p-5 shadow-soft">
+    <form method="GET" action="{{ url_for('admin_laporan_percakapan') }}" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Kata Kunci (Nama / NIM / Topik)</label>
+          <input
+            type="text"
+            name="q"
+            value="{{ filters.q }}"
+            placeholder="Cari nama mahasiswa, NIM, atau isi topik..."
+            class="w-full min-h-[42px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 placeholder:text-plum-300 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none transition"
+          />
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Dari Tanggal</label>
+          <input type="date" name="tgl_mulai" value="{{ filters.tgl_mulai }}" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none" />
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Sampai Tanggal</label>
+          <input type="date" name="tgl_selesai" value="{{ filters.tgl_selesai }}" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none" />
+        </div>
+
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Kategori Kendala</label>
+          <select name="kategori" class="w-full min-h-[42px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Kategori Kendala</option>
+            {% for kat in kategori_list %}
+            <option value="{{ kat }}" {{ 'selected' if filters.kategori == kat }}>{{ kat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Angkatan</label>
+          <select name="angkatan" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Angkatan</option>
+            {% for angk in angkatan_list %}
+            <option value="{{ angk }}" {{ 'selected' if filters.angkatan == (angk|string) }}>Angkatan {{ angk }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Semester</label>
+          <select name="semester" class="w-full min-h-[42px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Semester</option>
+            {% for s in range(1, 9) %}
+            <option value="{{ s }}" {{ 'selected' if filters.semester == (s|string) }}>Semester {{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-bold text-plum-700 mb-1">Tingkat Urgensi</label>
+          <select name="urgensi" class="w-full min-h-[42px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none">
+            <option value="">Semua Tingkat Urgensi</option>
+            {% for u in urgensi_list %}
+            <option value="{{ u }}" {{ 'selected' if filters.urgensi == u }}>Urgensi {{ u }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-5 flex items-end justify-end gap-2.5">
+          {% if export_params %}
+          <a href="{{ url_for('admin_laporan_percakapan') }}" class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 bg-white text-plum-700 text-xs font-semibold hover:bg-cream-200 inline-flex items-center">
+            Reset Filter
+          </a>
+          {% endif %}
+          <button type="submit" class="btn-bouncy min-h-[42px] px-6 py-2 rounded-2xl bg-plum-900 hover:bg-blush-600 text-white text-xs font-bold shadow-sm transition">
+            Terapkan Pencarian
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-cream-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-plum-500">
+        <span><strong>Filter Aktif:</strong> {{ ringkasan.filter_teks }}</span>
+        <span>Privasi: Nama &amp; NIM disensor otomatis sebelum dikirim ke Gemini API.</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Banner Aksi On-Demand AI -->
+  {% if not gemini_siap %}
+  <div class="rounded-3xl bg-peach-50 border border-peach-200 p-4 text-xs text-peach-700">
+    <strong>Gemini API belum siap:</strong> {{ gemini_pesan }}
+  </div>
+  {% elif ringkasan.total_sesi_basis > 0 %}
+  <div class="animate-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl p-5 border {{ 'bg-gradient-to-r from-lilac-50 via-white to-blush-50 border-lilac-200' if ringkasan.status_agregat != 'terkini' else 'bg-mint-50/60 border-mint-200' }} shadow-sm">
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ 'bg-mint-100 text-mint-700' if ringkasan.status_agregat == 'terkini' else 'bg-blush-100 text-blush-700' }}">
+          {% if ringkasan.status_agregat == 'terkini' %}Analisis Kolektif Terkini
+          {% elif ringkasan.status_agregat == 'perlu_perbarui' %}Ada Percakapan Baru
+          {% else %}Siap Dianalisis Kolektif{% endif %}
+        </span>
+        {% if ringkasan.belum_mikro_basis > 0 %}
+        <span class="text-[11px] font-semibold text-peach-700">
+          ({{ ringkasan.belum_mikro_basis }} sesi belum diklasifikasi kategori/urgensi)
+        </span>
+        {% endif %}
+      </div>
+      <p class="text-xs text-plum-700 leading-relaxed">
+        {% if ringkasan.status_agregat == 'terkini' %}
+        Laporan kolektif di bawah sudah sinkron dengan seluruh {{ ringkasan.total_sesi }} sesi percakapan pada filter ini. Anda dapat memperbarui ulang kapan saja.
+        {% else %}
+        Klik tombol di kanan untuk menyintesis seluruh percakapan pada cakupan <strong>{{ ringkasan.filter_teks }}</strong> menjadi satu kartu laporan eksekutif bagi Admin Prodi.
+        {% endif %}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      id="btnAnalisisKolektif"
+      onclick="jalankanAnalisisAi()"
+      class="btn-bouncy min-h-[46px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-lilac-600 to-blush-500 hover:from-lilac-700 hover:to-blush-600 disabled:opacity-60 text-white text-xs font-bold shadow-glow inline-flex items-center justify-center gap-2 shrink-0"
+    >
+      <span id="spinAnalisis" class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
+      <span id="labelBtnAnalisis">
+        {% if ringkasan.status_agregat == 'terkini' %}Perbarui Analisis AI
+        {% else %}Analisis Kolektif AI ({{ ringkasan.total_sesi_basis if ringkasan.belum_mikro_basis > 0 and ringkasan.total_sesi == 0 else ringkasan.total_sesi }} Sesi){% endif %}
+      </span>
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- Alert Error / Status AJAX -->
+  <div id="alertAnalisisAi" class="hidden rounded-2xl border p-4 text-xs font-medium animate-pop-in"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1 KARTU UTAMA: ANALISIS KOLEKTIF KHUSUS ADMIN PRODI       -->
+  <!-- ========================================================= -->
+  {% if agregat and ringkasan.total_sesi > 0 %}
+  <article class="animate-fade-up stagger-4 bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft">
+    <!-- Header Kartu Eksekutif -->
+    <div class="bg-gradient-to-r from-plum-900 via-[#42283D] to-blush-800 text-white px-6 sm:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-peach-200 text-[11px] font-bold uppercase tracking-wider">
+              Ringkasan Kolektif Admin Prodi
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/10 text-blush-100 text-[11px] font-semibold">
+              {{ ringkasan.total_sesi }} Sesi Percakapan &middot; {{ ringkasan.total_pesan }} Pesan
+            </span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold mt-3 leading-snug">
+            Cakupan: {{ ringkasan.filter_teks }}
+          </h2>
+          <p class="text-xs text-blush-100/80 mt-1">
+            Terakhir diperbarui: {{ agregat.updated_at.strftime('%d %b %Y, %H:%M WIB') }} &middot; Model: {{ agregat.model_ai }}
+          </p>
+        </div>
+
+        <!-- Sebaran Mini Kategori di Header -->
+        {% if ringkasan.sebaran_kategori %}
+        <div class="flex flex-wrap gap-1.5 lg:max-w-sm lg:justify-end">
+          {% for kat, jml in ringkasan.sebaran_kategori.items() %}
+          <span class="px-2.5 py-1 rounded-xl bg-white/12 border border-white/15 text-[11px] font-semibold text-white">
+            {{ kat }}: <strong>{{ jml }}</strong>
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Isi 4 Blok Analisis Mendalam -->
+    <div class="p-6 sm:p-8 space-y-7">
+      <!-- Blok 1: Ringkasan Eksekutif -->
+      <section class="space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-blush-100 text-blush-700 font-display font-bold text-sm flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h3 class="font-display font-bold text-lg text-plum-900">Ringkasan Eksekutif Percakapan</h3>
+            <p class="text-xs text-plum-500">Gambaran menyeluruh tren pertanyaan, kebingungan, dan dinamika konsultasi mahasiswa pada cakupan filter ini.</p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-cream-50 border border-cream-300/80 p-5 text-sm text-plum-800 leading-relaxed space-y-3">
+          {% for paragraf in agregat.ringkasan_eksekutif.split('\n') %}
+            {% if paragraf.strip() %}
+            <p>{{ paragraf.strip() }}</p>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Blok 2 & 3 Berdampingan di Desktop: Kesimpulan Pola + Solusi Admin Prodi -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Blok 2: Kesimpulan & Pola Kendala -->
+        <section class="rounded-3xl bg-lilac-50/55 border border-lilac-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-lilac-100 text-lilac-700 font-display font-bold text-sm flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-plum-900">Kesimpulan &amp; Pola Kendala Utama</h3>
+              <p class="text-[11px] text-plum-500">Akar masalah paling menonjol dari seluruh percakapan.</p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-xs sm:text-[13px] text-plum-800 leading-relaxed">
+            {% for poin in agregat.kesimpulan_pola %}
+            <li class="flex items-start gap-2.5 bg-white/90 rounded-2xl p-3.5 border border-lilac-200/70">
+              <span class="w-5 h-5 rounded-full bg-lilac-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{{ loop.index }}</span>
+              <span>{{ poin }}</span>
+            </li>
+            {% endfor %}
+          </ol>
+        </section>
+
+        <!-- Blok 3: Solusi & Kebijakan Admin Prodi -->
+        <section class="rounded-3xl bg-gradient-to-br from-blush-50/90 via-white to-peach-50/70 border border-blush-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-blush-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-plum-900">Rekomendasi Solusi Admin Prodi</h3>
+              <p class="text-[11px] text-plum-500">Langkah kebijakan, sosialisasi, dan perbaikan layanan tingkat prodi.</p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-xs sm:text-[13px] text-plum-800 leading-relaxed">
+            {% for solusi in agregat.solusi_prodi %}
+            <li class="flex items-start gap-2.5 bg-white rounded-2xl p-3.5 border border-blush-200/80 shadow-sm">
+              <span class="w-5 h-5 rounded-full bg-blush-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{{ loop.index }}</span>
+              <span>{{ solusi }}</span>
+            </li>
+            {% endfor %}
+          </ol>
+        </section>
+      </div>
+
+      <!-- Blok 4: Sorotan Kasus Prioritas -->
+      <section class="rounded-2xl bg-peach-50/60 border border-peach-200 p-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-peach-100 text-peach-700 font-display font-bold text-sm flex items-center justify-center shrink-0">4</span>
+          <h3 class="font-display font-bold text-base text-plum-900">Sorotan Kasus Prioritas untuk Perhatian Prodi</h3>
+        </div>
+        <ul class="space-y-2 text-xs sm:text-[13px] text-plum-800 list-disc pl-5 leading-relaxed">
+          {% for sorotan in agregat.sorotan_prioritas %}
+          <li>{{ sorotan }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  {% elif ringkasan.total_sesi_basis > 0 %}
+  <!-- State: Ada percakapan, tapi Analisis Kolektif belum dijalankan untuk filter ini -->
+  <section class="animate-fade-up bg-white rounded-3xl border-2 border-dashed border-lilac-300 p-10 text-center flex flex-col items-center">
+    <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-lilac-100 to-blush-100 text-lilac-700 flex items-center justify-center mb-4">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    </div>
+    <h2 class="font-display font-bold text-lg text-plum-900">
+      Analisis Kolektif untuk Filter Ini Belum Dibuat
+    </h2>
+    <p class="text-xs text-plum-600 mt-1.5 max-w-lg leading-relaxed">
+      Ditemukan <strong>{{ ringkasan.total_sesi if ringkasan.total_sesi > 0 else ringkasan.total_sesi_basis }} sesi percakapan</strong> pada cakupan filter saat ini.
+      Klik tombol <strong>Analisis Kolektif AI</strong> di atas untuk merangkum seluruh percakapan menjadi satu kartu kesimpulan &amp; solusi khusus Admin Prodi.
+    </p>
+  </section>
+
+  {% else %}
+  <!-- State: Kosong total -->
+  <section class="animate-fade-up bg-white rounded-3xl border border-cream-300 p-12 text-center">
+    <p class="font-display font-bold text-base text-plum-900">Belum Ada Percakapan Chatbot pada Filter Ini</p>
+    <p class="text-xs text-plum-500 mt-1">Ubah rentang tanggal, angkatan, atau semester, atau tunggu hingga mahasiswa berdiskusi dengan Asisten AI di halaman hasil konsultasi.</p>
+  </section>
+  {% endif %}
+
+  <!-- ========================================================= -->
+  <!-- PANEL COLLAPSIBLE: DAFTAR SESI PENDUKUNG + LIHAT TRANSKRIP -->
+  <!-- ========================================================= -->
+  {% if rows %}
+  <section class="animate-fade-up bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-sm">
+    <button
+      type="button"
+      id="btnToggleSesi"
+      onclick="toggleDaftarSesi()"
+      aria-expanded="false"
+      class="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-cream-100 transition"
+    >
+      <div>
+        <h3 class="font-display font-bold text-base text-plum-900">
+          Daftar Sesi Percakapan Pendukung ({{ rows|length }} Sesi)
+        </h3>
+        <p class="text-xs text-plum-500 mt-0.5">
+          Klik untuk melihat sumber per mahasiswa dan memverifikasi transkrip chat asli.
+        </p>
+      </div>
+      <span id="chevronSesi" class="w-9 h-9 rounded-xl bg-cream-200 text-plum-700 inline-flex items-center justify-center shrink-0 transition-transform duration-300">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </span>
+    </button>
+
+    <div id="bodyDaftarSesi" class="hidden border-t border-cream-200 p-5 sm:p-6">
+      <div class="grid md:grid-cols-2 gap-4">
+        {% for r in rows %}
+        <div class="rounded-2xl border border-cream-300 bg-cream-50/60 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-plum-900 truncate">{{ r.nama_lengkap }}</p>
+                <p class="text-[11px] font-mono text-plum-500">
+                  {{ r.nim }} &middot; Angk {{ r.angkatan }} &middot; Smt {{ r.semester }} &middot; IPK {{ "%.2f"|format(r.ipk) }}
+                </p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ 'bg-blush-100 text-blush-700' if r.tingkat_urgensi == 'Tinggi' else ('bg-peach-100 text-peach-700' if r.tingkat_urgensi == 'Sedang' else ('bg-mint-50 text-mint-700' if r.tingkat_urgensi == 'Rendah' else 'bg-cream-200 text-plum-500')) }}">
+                {{ 'Urgensi ' ~ r.tingkat_urgensi if r.tingkat_urgensi != 'Belum' else 'Belum Dianalisis' }}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2.5 py-0.5 rounded-lg bg-lilac-100 text-lilac-700 font-bold">{{ r.kategori_kendala }}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-cream-300 text-plum-700 font-semibold">{{ r.jumlah_pesan }} pesan</span>
+            </div>
+
+            {% if r.intisari_singkat %}
+            <p class="text-xs text-plum-700 leading-relaxed">{{ r.intisari_singkat }}</p>
+            {% else %}
+            <p class="text-xs text-plum-500 italic">Intisari belum dibuat. Klik tombol Analisis Kolektif AI di atas.</p>
+            {% endif %}
+          </div>
+
+          <div class="pt-2.5 border-t border-cream-200 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-plum-500">{{ r.waktu_chat_terakhir.strftime('%d %b %Y, %H:%M') }}</span>
+            <div class="flex items-center gap-3">
+              <a href="{{ url_for('admin_monitoring_detail', riwayat_id=r.id) }}" class="font-semibold text-plum-700 hover:underline">
+                Jejak Transkrip Nilai
+              </a>
+              <button
+                type="button"
+                onclick="bukaTranskrip({{ r.id }})"
+                class="px-3 py-1 rounded-xl bg-blush-50 hover:bg-blush-500 text-blush-700 hover:text-white border border-blush-200 font-bold transition"
+              >
+                Lihat Transkrip
+              </button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<!-- Modal Lihat Transkrip Asli -->
+<div
+  id="modalTranskrip"
+  onclick="if (event.target === this) tutupTranskrip();"
+  class="fixed inset-0 z-50 bg-plum-900/40 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div class="animate-pop-in bg-white rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col border border-cream-300 shadow-soft-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-cream-200 flex items-start justify-between gap-3 bg-cream-50">
+      <div>
+        <h2 id="trJudul" class="font-display font-bold text-lg text-plum-900">Transkrip Percakapan</h2>
+        <p id="trSub" class="text-xs text-plum-500 mt-0.5"></p>
+      </div>
+      <button type="button" onclick="tutupTranskrip()" class="w-9 h-9 rounded-xl text-plum-500 hover:bg-blush-50 hover:text-blush-600 text-xl inline-flex items-center justify-center">&times;</button>
+    </div>
+    <div id="trBody" class="p-5 overflow-y-auto space-y-3 bg-cream-100/60 flex-1 text-xs"></div>
+  </div>
+</div>
+
+<script id="activeFiltersJson" type="application/json">{{ filters|tojson }}</script>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  const ACTIVE_FILTERS = JSON.parse(document.getElementById("activeFiltersJson")?.textContent || "{}");
+  const API_ANALISIS_URL = "{{ url_for('api_admin_analisis_percakapan') }}";
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function toggleDaftarSesi() {
+    const body = document.getElementById("bodyDaftarSesi");
+    const btn = document.getElementById("btnToggleSesi");
+    const icon = document.getElementById("chevronSesi");
+    if (!body || !btn) return;
+    const isHidden = body.classList.contains("hidden");
+    body.classList.toggle("hidden");
+    btn.setAttribute("aria-expanded", String(isHidden));
+    if (icon) icon.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+  }
+
+  async function jalankanAnalisisAi() {
+    const btn = document.getElementById("btnAnalisisKolektif");
+    const spin = document.getElementById("spinAnalisis");
+    const lbl = document.getElementById("labelBtnAnalisis");
+    const alertBox = document.getElementById("alertAnalisisAi");
+
+    btn.disabled = true;
+    spin.classList.remove("hidden");
+    lbl.textContent = "Menyintesis Percakapan dengan Gemini AI...";
+    alertBox.className = "rounded-2xl border p-4 text-xs font-medium bg-lilac-50 border-lilac-200 text-lilac-700 animate-pop-in";
+    alertBox.textContent = "Sedang memproses ekstraksi sesi baru (Lapis 1) dan menyusun kesimpulan kolektif Admin Prodi (Lapis 2). Mohon tunggu sebentar...";
+
+    try {
+      const resp = await fetch(API_ANALISIS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ACTIVE_FILTERS),
+      });
+      const res = await resp.json();
+
+      if (!resp.ok || !res.sukses) {
+        alertBox.className = "rounded-2xl border p-4 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800 animate-pop-in";
+        alertBox.textContent = res.pesan || "Gagal memproses analisis kolektif AI.";
+        btn.disabled = false;
+        spin.classList.add("hidden");
+        lbl.textContent = "Coba Analisis Ulang";
+        return;
+      }
+
+      alertBox.className = "rounded-2xl border p-4 text-xs font-medium bg-mint-50 border-mint-200 text-mint-700 animate-pop-in";
+      alertBox.textContent = res.pesan + " Memuat hasil terbaru...";
+      setTimeout(() => window.location.reload(), 650);
+    } catch (err) {
+      alertBox.className = "rounded-2xl border p-4 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800 animate-pop-in";
+      alertBox.textContent = "Gangguan koneksi saat menghubungi server analisis. Pastikan server Flask dan internet aktif.";
+      btn.disabled = false;
+      spin.classList.add("hidden");
+      lbl.textContent = "Coba Analisis Ulang";
+    }
+  }
+
+  async function bukaTranskrip(riwayatId) {
+    const modal = document.getElementById("modalTranskrip");
+    const body = document.getElementById("trBody");
+    document.getElementById("trJudul").textContent = "Memuat Transkrip...";
+    document.getElementById("trSub").textContent = "";
+    body.innerHTML = '<p class="text-center text-plum-500 py-8">Mengambil riwayat percakapan dari database...</p>';
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    try {
+      const resp = await fetch(`/admin/api/laporan/percakapan/${riwayatId}/transkrip`);
+      const res = await resp.json();
+      if (!resp.ok || !res.sukses) {
+        body.innerHTML = `<p class="text-blush-700">${escHtml(res.pesan || "Gagal memuat transkrip.")}</p>`;
+        return;
+      }
+      const d = res.data;
+      document.getElementById("trJudul").textContent = `${d.nama_lengkap} (${d.nim})`;
+      document.getElementById("trSub").textContent = `Angkatan ${d.angkatan} · Semester ${d.semester} · ${d.hasil_keputusan} · ${d.kategori_kendala}`;
+
+      if (!d.pesan || d.pesan.length === 0) {
+        body.innerHTML = '<p class="text-center text-plum-500 py-8">Tidak ada pesan tersimpan.</p>';
+        return;
+      }
+
+      body.innerHTML = d.pesan
+        .map((m) => {
+          if (m.pengirim === "mahasiswa") {
+            return `
+              <div class="flex flex-col items-end">
+                <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-blush-500 text-white px-4 py-2.5 whitespace-pre-wrap leading-relaxed">${escHtml(m.pesan)}</div>
+                <span class="text-[10px] text-plum-500 mt-1">Mahasiswa &middot; ${escHtml(m.waktu)}</span>
+              </div>`;
+          }
+          return `
+            <div class="flex flex-col items-start">
+              <div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-white border border-cream-300 text-plum-800 px-4 py-2.5 whitespace-pre-wrap leading-relaxed">${escHtml(m.pesan)}</div>
+              <span class="text-[10px] text-plum-500 mt-1">Asisten AI &middot; ${escHtml(m.waktu)}</span>
+            </div>`;
+        })
+        .join("");
+    } catch (err) {
+      body.innerHTML = '<p class="text-blush-700">Gagal mengambil data transkrip dari server.</p>';
+    }
+  }
+
+  function tutupTranskrip() {
+    const modal = document.getElementById("modalTranskrip");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") tutupTranskrip();
+  });
+</script>
+{% endblock %}

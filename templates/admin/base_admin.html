@@ -1,0 +1,524 @@
+{% extends "base.html" %} {% block title %}{% block admin_title %}Panel Admin{%
+endblock %} — SIPEMINATAN{% endblock %} {% block footer %}{% endblock %} {%
+block body_wrapper %}
+<div class="min-h-screen flex bg-cream-100 relative">
+  <!-- Backdrop Mobile Drawer -->
+  <div
+    id="adminBackdrop"
+    onclick="closeAdminSidebar()"
+    class="fixed inset-0 z-40 bg-plum-900/30 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden print:hidden"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Sidebar Admin -->
+  <aside
+    id="adminSidebar"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-cream-300 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-soft-lg lg:shadow-none print:hidden"
+  >
+    <!-- Brand Header -->
+    <div
+      class="px-5 py-4 flex items-center justify-between border-b border-cream-200"
+    >
+      <a
+        href="{{ url_for('admin_dashboard') }}"
+        class="flex items-center gap-2.5 group"
+      >
+        <span
+          class="w-10 h-10 rounded-2xl bg-gradient-to-br from-lilac-500 via-blush-500 to-peach-400 flex items-center justify-center shadow-soft group-hover:scale-105 transition-transform"
+        >
+          <svg
+            class="w-5 h-5 text-white"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M12 4L2.5 9L12 14L21.5 9L12 4Z" fill="currentColor" />
+            <path
+              d="M6.5 11.2V16C6.5 17.7 9 19 12 19C15 19 17.5 17.7 17.5 16V11.2"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <path
+              d="M20.5 10V15.5"
+              stroke="#FFE4EE"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <circle cx="20.5" cy="16.5" r="1.2" fill="#FFE4EE" />
+          </svg>
+        </span>
+        <div>
+          <span
+            class="font-display font-bold text-lg tracking-tight text-plum-900 block leading-none"
+          >
+            SI<span class="text-blush-500">PEMINATAN</span>
+          </span>
+          <span class="text-[11px] font-semibold text-lilac-600 mt-0.5 block"
+            >Panel Admin Prodi</span
+          >
+        </div>
+      </a>
+      <button
+        type="button"
+        onclick="closeAdminSidebar()"
+        aria-label="Tutup menu admin"
+        class="lg:hidden w-10 h-10 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 inline-flex items-center justify-center transition text-xl"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- Menu Navigasi Admin -->
+    <div class="px-4 py-5 flex-1 overflow-y-auto space-y-6">
+      <!-- Grup 1: Utama & Pengguna -->
+      <div>
+        <p
+          class="px-3 text-[11px] font-bold uppercase tracking-wider text-plum-500 mb-2"
+        >
+          Utama &amp; Pengguna
+        </p>
+        <nav class="space-y-1.5">
+          <a
+            href="{{ url_for('admin_dashboard') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-blush-100 text-blush-700 font-bold shadow-sm border border-blush-200/70' if request.endpoint == 'admin_dashboard' else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-blush-500 shadow-sm' if request.endpoint == 'admin_dashboard' else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <span class="truncate">Ringkasan Utama</span>
+          </a>
+
+          <a
+            href="{{ url_for('admin_monitoring') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-blush-100 text-blush-700 font-bold shadow-sm border border-blush-200/70' if request.endpoint in ('admin_monitoring', 'admin_monitoring_detail') else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-blush-500 shadow-sm' if request.endpoint in ('admin_monitoring', 'admin_monitoring_detail') else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </span>
+            <span class="truncate">Riwayat Konsultasi</span>
+          </a>
+
+          <a
+            href="{{ url_for('admin_mahasiswa') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-blush-100 text-blush-700 font-bold shadow-sm border border-blush-200/70' if request.endpoint == 'admin_mahasiswa' else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-blush-500 shadow-sm' if request.endpoint == 'admin_mahasiswa' else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <span class="truncate">Akun Mahasiswa</span>
+          </a>
+
+          <a
+            href="{{ url_for('admin_dosen_pa') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-powder-100 text-powder-700 font-bold shadow-sm border border-powder-200' if request.endpoint == 'admin_dosen_pa' else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-powder-600 shadow-sm' if request.endpoint == 'admin_dosen_pa' else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <polyline points="17 11 19 13 23 9" />
+              </svg>
+            </span>
+            <span class="truncate">Dosen PA &amp; Plotting</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Grup 2: Laporan & Ekspor -->
+      <div>
+        <p
+          class="px-3 text-[11px] font-bold uppercase tracking-wider text-plum-500 mb-2"
+        >
+          Laporan &amp; Ekspor
+        </p>
+        <nav class="space-y-1.5">
+          <a
+            href="{{ url_for('admin_laporan_konsultasi') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-peach-100 text-peach-700 font-bold shadow-sm border border-peach-200' if request.endpoint == 'admin_laporan_konsultasi' else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-peach-700 shadow-sm' if request.endpoint == 'admin_laporan_konsultasi' else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path
+                  d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                />
+              </svg>
+            </span>
+            <span class="truncate">Rekap Konsultasi</span>
+          </a>
+
+          <a
+            href="{{ url_for('admin_laporan_bimbingan') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-peach-100 text-peach-700 font-bold shadow-sm border border-peach-200' if request.endpoint == 'admin_laporan_bimbingan' else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-peach-700 shadow-sm' if request.endpoint == 'admin_laporan_bimbingan' else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </span>
+            <span class="truncate">Prioritas Bimbingan PA</span>
+          </a>
+
+          <a
+            href="{{ url_for('admin_laporan_percakapan') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-peach-100 text-peach-700 font-bold shadow-sm border border-peach-200' if request.endpoint == 'admin_laporan_percakapan' else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-peach-700 shadow-sm' if request.endpoint == 'admin_laporan_percakapan' else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                />
+              </svg>
+            </span>
+            <span class="truncate">Analisis Percakapan AI</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Grup 3: Aturan & Validasi (2 Menu Terkonsolidasi) -->
+      <div>
+        <p
+          class="px-3 text-[11px] font-bold uppercase tracking-wider text-plum-500 mb-2"
+        >
+          Aturan &amp; Validasi
+        </p>
+        <nav class="space-y-1.5">
+          {% set aktif_aturan = request.endpoint in ('admin_aturan',
+          'admin_aturan_tambah', 'admin_aturan_edit', 'admin_statis') %}
+          <a
+            href="{{ url_for('admin_aturan') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-lilac-100 text-lilac-700 font-bold shadow-sm border border-lilac-200/80' if aktif_aturan else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-lilac-600 shadow-sm' if aktif_aturan else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
+              </svg>
+            </span>
+            <span class="truncate">Aturan &amp; Kesehatan</span>
+          </a>
+
+          {% set aktif_uji = request.endpoint in ('admin_pengujian',
+          'admin_keterlacakan') %}
+          <a
+            href="{{ url_for('admin_pengujian') }}"
+            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 {{ 'bg-lilac-100 text-lilac-700 font-bold shadow-sm border border-lilac-200/80' if aktif_uji else 'text-plum-700 hover:bg-cream-200 hover:text-plum-900 font-medium' }}"
+          >
+            <span
+              class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 {{ 'bg-white text-lilac-600 shadow-sm' if aktif_uji else 'bg-cream-200/80 text-plum-500' }}"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="9 11 12 14 22 4" />
+                <path
+                  d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+                />
+              </svg>
+            </span>
+            <span class="truncate">Validasi &amp; Peta Pedoman</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Profil Admin & Keluar -->
+    <div class="p-4 border-t border-cream-200 space-y-3">
+      <div
+        class="flex items-center gap-3 px-2.5 py-2 rounded-2xl bg-gradient-to-r from-lilac-50 to-blush-50 border border-cream-300/70"
+      >
+        <div
+          class="w-9 h-9 rounded-xl bg-gradient-to-br from-lilac-500 to-blush-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 shadow-sm"
+        >
+          {{ (session.admin_nama or 'A')[0]|upper }}
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="font-bold text-xs text-plum-900 truncate">
+            {{ session.admin_nama }}
+          </p>
+          <p class="text-[11px] text-plum-500 truncate">
+            @{{ session.admin_username }}
+          </p>
+        </div>
+      </div>
+
+      <a
+        href="{{ url_for('logout_admin') }}"
+        class="btn-bouncy min-h-[42px] w-full flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-blush-50 hover:bg-blush-500 text-blush-700 hover:text-white text-xs font-bold border border-blush-200/80 hover:border-blush-500 transition"
+      >
+        <svg
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Keluar Admin</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Konten Utama -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Topbar Frosted Glass -->
+    <header
+      class="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-md border-b border-cream-300/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 print:hidden"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onclick="openAdminSidebar()"
+          aria-label="Buka menu navigasi admin"
+          class="lg:hidden w-11 h-11 rounded-2xl border border-cream-300 bg-cream-50 hover:bg-blush-50 text-plum-900 inline-flex items-center justify-center transition shrink-0"
+        >
+          <svg
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="16" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <p
+            class="font-display font-bold text-sm sm:text-base text-plum-900 truncate"
+          >
+            Panel Admin SIPEMINATAN
+          </p>
+          <p class="text-[11px] text-plum-500 hidden sm:block truncate">
+            Pengelolaan Data Mahasiswa, Dosen PA, Laporan Akademik &amp;
+            Validasi Aturan
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="{{ url_for('admin_laporan_konsultasi') }}"
+          class="btn-bouncy min-h-[40px] hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-cream-300 bg-white hover:bg-peach-50 hover:border-peach-200 text-plum-900 text-xs font-bold transition"
+        >
+          <span>Pusat Laporan</span>
+        </a>
+        <a
+          href="{{ url_for('admin_pengujian') }}"
+          class="btn-bouncy min-h-[40px] hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-lilac-500 to-blush-500 hover:from-lilac-600 hover:to-blush-600 text-white text-xs font-bold shadow-soft"
+        >
+          <svg
+            class="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          <span>Jalankan Uji Sistem</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Isi Halaman Admin -->
+    <div class="p-4 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="space-y-2.5 mb-6 print:hidden">
+        {% for category, msg in messages %} {% set style = 'bg-mint-50
+        border-mint-200 text-mint-700' if category == 'success' else
+        ('bg-blush-50 border-blush-300 text-blush-800' if category == 'error'
+        else ('bg-peach-50 border-peach-200 text-peach-700' if category ==
+        'warning' else 'bg-lilac-50 border-lilac-200 text-lilac-700')) %}
+        <div
+          role="alert"
+          class="animate-pop-in border px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-between gap-3 shadow-sm {{ style }}"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-2.5 h-2.5 rounded-full shrink-0 {{ 'bg-mint-500' if category == 'success' else ('bg-blush-500' if category == 'error' else ('bg-peach-400' if category == 'warning' else 'bg-lilac-500')) }}"
+            ></span>
+            <span>{{ msg }}</span>
+          </div>
+          <button
+            type="button"
+            onclick="this.parentElement.remove()"
+            aria-label="Tutup notifikasi"
+            class="w-9 h-9 rounded-xl inline-flex items-center justify-center hover:bg-black/5 transition shrink-0 text-base"
+          >
+            &times;
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block admin_content %}{% endblock %}
+    </div>
+
+    <!-- Footer Ringkas Admin -->
+    <footer
+      class="px-4 sm:px-6 lg:px-8 py-4 border-t border-cream-300/70 text-[11px] text-plum-500 flex flex-col sm:flex-row items-center justify-between gap-1 print:hidden"
+    >
+      <span
+        ><strong class="font-display text-plum-700">SIPEMINATAN</strong>
+        &middot; Panel Pengelolaan Prodi Sistem Informasi</span
+      >
+      <span
+        >Perubahan aturan, plotting PA &amp; laporan terhubung langsung dengan
+        basis data aktif</span
+      >
+    </footer>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function openAdminSidebar() {
+    const sb = document.getElementById("adminSidebar");
+    const bd = document.getElementById("adminBackdrop");
+    if (!sb || !bd) return;
+    sb.classList.remove("-translate-x-full");
+    bd.classList.remove("opacity-0", "pointer-events-none");
+    bd.classList.add("opacity-100");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeAdminSidebar() {
+    const sb = document.getElementById("adminSidebar");
+    const bd = document.getElementById("adminBackdrop");
+    if (!sb || !bd) return;
+    sb.classList.add("-translate-x-full");
+    bd.classList.add("opacity-0", "pointer-events-none");
+    bd.classList.remove("opacity-100");
+    document.body.style.overflow = "";
+  }
+
+  function toggleSidebar() {
+    const sb = document.getElementById("adminSidebar");
+    if (!sb) return;
+    if (sb.classList.contains("-translate-x-full")) {
+      openAdminSidebar();
+    } else {
+      closeAdminSidebar();
+    }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeAdminSidebar();
+  });
+</script>
+{% block admin_scripts %}{% endblock %} {% endblock %}

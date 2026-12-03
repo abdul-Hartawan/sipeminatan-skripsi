@@ -1,0 +1,123 @@
+{% extends "dosen_pa/base_pa.html" %} {% block pa_title %}Profil &amp; Kata
+Sandi{% endblock %} {% block pa_topbar_title %}Pengaturan Profil Dosen PA{%
+endblock %} {% block pa_content %}
+<div class="max-w-2xl space-y-6">
+  <div class="animate-fade-up">
+    <span
+      class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-powder-700"
+    >
+      <span class="w-1.5 h-1.5 rounded-full bg-powder-500"></span>
+      Akun Pembimbing Akademik
+    </span>
+    <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">
+      Profil &amp; Ganti Kata Sandi
+    </h1>
+    <p class="text-sm text-plum-700 mt-1">
+      Perbarui nomor WhatsApp untuk memudahkan mahasiswa bimbingan menghubungi
+      Anda, serta ubah kata sandi bawaan dari Admin Prodi.
+    </p>
+  </div>
+
+  <form
+    method="POST"
+    class="animate-fade-up stagger-1 bg-white rounded-3xl border border-cream-300 p-6 sm:p-7 shadow-soft space-y-5 text-sm"
+  >
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-plum-700 mb-1.5"
+          >Username Login</label
+        >
+        <input
+          type="text"
+          value="{{ pa.username }}"
+          readonly
+          class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-200/70 text-plum-500 font-mono cursor-not-allowed"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-plum-700 mb-1.5"
+          >NIDN / NIP (Opsional)</label
+        >
+        <input
+          type="text"
+          name="nidn"
+          value="{{ pa.nidn or '' }}"
+          placeholder="Contoh: 0112058501"
+          class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-plum-700 mb-1.5"
+        >Nama Lengkap &amp; Gelar</label
+      >
+      <input
+        type="text"
+        name="nama_lengkap"
+        required
+        value="{{ pa.nama_lengkap }}"
+        class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-plum-700 mb-1.5"
+        >Nomor WhatsApp Bimbingan (Opsional)</label
+      >
+      <input
+        type="text"
+        name="kontak_wa"
+        value="{{ pa.kontak_wa or '' }}"
+        placeholder="Contoh: 081260001122"
+        class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none"
+      />
+      <p class="text-[11px] text-plum-500 mt-1">
+        Jika diisi, tombol cepat
+        <strong>Hubungi Dosen PA via WhatsApp</strong> akan tampil di portal
+        mahasiswa bimbingan Anda.
+      </p>
+    </div>
+
+    <div class="pt-4 border-t border-cream-200 space-y-4">
+      <h2 class="font-display font-bold text-base text-plum-900">
+        Ganti Kata Sandi (Opsional)
+      </h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-plum-700 mb-1.5"
+            >Kata Sandi Saat Ini</label
+          >
+          <input
+            type="password"
+            name="password_lama"
+            placeholder="Isi jika ingin mengganti sandi"
+            class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-plum-700 mb-1.5"
+            >Kata Sandi Baru</label
+          >
+          <input
+            type="password"
+            name="password_baru"
+            minlength="5"
+            placeholder="Minimal 5 karakter"
+            class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-3 border-t border-cream-200">
+      <button
+        type="submit"
+        class="btn-bouncy min-h-[46px] px-6 py-2.5 rounded-2xl bg-gradient-to-r from-powder-500 to-powder-600 hover:from-powder-600 hover:to-powder-700 text-white text-xs font-bold shadow-soft"
+      >
+        Simpan Perubahan Profil
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

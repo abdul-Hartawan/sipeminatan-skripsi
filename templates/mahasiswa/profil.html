@@ -1,0 +1,394 @@
+{% extends "mahasiswa/base_mahasiswa.html" %}
+{% block mhs_title %}Profil Saya{% endblock %}
+{% block mhs_topbar_title %}Profil &amp; Pengaturan Akun{% endblock %}
+
+{% block mhs_content %}
+<div class="max-w-5xl mx-auto space-y-6">
+  <!-- Header Kartu Identitas -->
+  <section class="animate-fade-up relative overflow-hidden rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-blush-100/90 via-white to-lilac-100/80 border border-blush-200/80 shadow-soft">
+    <div class="pointer-events-none absolute -top-14 -right-12 w-48 h-48 rounded-full bg-blush-200/45 blur-3xl"></div>
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-blush-400 via-blush-500 to-lilac-500 text-white font-display font-bold text-2xl flex items-center justify-center shadow-soft shrink-0">
+          {{ (mhs.nama_lengkap or 'M')[0]|upper }}
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-plum-900 font-mono text-xs font-bold border border-cream-300 shadow-2xs">
+              {{ mhs.nim }}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-blush-50 text-blush-700 text-[11px] font-bold border border-blush-200">
+              Angkatan {{ mhs.angkatan or 2024 }} &middot; Semester {{ mhs.semester }}
+            </span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-plum-900 mt-1.5 leading-tight truncate">
+            {{ mhs.nama_lengkap }}
+          </h1>
+          <p class="text-xs text-plum-600 mt-0.5">
+            Program Studi Sistem Informasi &middot; Total <strong>{{ mhs.total_konsultasi or 0 }}</strong> sesi konsultasi
+          </p>
+        </div>
+      </div>
+
+      <a
+        href="{{ url_for('mahasiswa_dashboard') }}"
+        class="btn-bouncy self-start sm:self-center min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-white/95 hover:bg-white border border-cream-300 text-plum-800 text-xs font-bold shadow-xs shrink-0"
+      >
+        &larr; Kembali ke Beranda
+      </a>
+    </div>
+  </section>
+
+  <!-- Konten 2 Kolom -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <!-- Kolom Kiri (8 Kolom): Formulir Edit Profil & Kata Sandi -->
+    <form
+      action="{{ url_for('mahasiswa_profil') }}"
+      method="POST"
+      onsubmit="return validasiFormProfil()"
+      class="lg:col-span-8 space-y-5"
+    >
+      <!-- Bagian 1: Data Akademik -->
+      <section class="animate-fade-up stagger-1 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex items-start gap-3 pb-3 border-b border-cream-200">
+          <span class="w-8 h-8 rounded-xl bg-blush-100 text-blush-600 font-display font-bold text-sm flex items-center justify-center shrink-0">
+            1
+          </span>
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-plum-900">
+              Data Pribadi &amp; Akademik
+            </h2>
+            <p class="text-xs text-plum-500 mt-0.5">
+              Perbarui nama, angkatan, semester berjalan, atau pilihan Dosen Pembimbing Akademikmu.
+            </p>
+          </div>
+        </div>
+
+        <!-- NIM Dikunci -->
+        <div>
+          <label for="profNim" class="flex items-center justify-between text-xs font-semibold text-plum-700 mb-1.5">
+            <span>NIM Mahasiswa</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-plum-500">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Dikunci
+            </span>
+          </label>
+          <input
+            id="profNim"
+            type="text"
+            value="{{ mhs.nim }}"
+            disabled
+            readonly
+            class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-200/70 text-sm font-mono font-bold text-plum-600 cursor-not-allowed"
+          />
+          <p class="text-[11px] text-plum-500 mt-1">
+            NIM tidak dapat diubah karena menjadi identitas akun dan kunci seluruh riwayat konsultasimu.
+          </p>
+        </div>
+
+        <!-- Nama Lengkap -->
+        <div>
+          <label for="profNama" class="block text-xs font-semibold text-plum-700 mb-1.5">
+            Nama Lengkap <span class="text-blush-500">*</span>
+          </label>
+          <input
+            id="profNama"
+            type="text"
+            name="nama_lengkap"
+            required
+            maxlength="120"
+            value="{{ mhs.nama_lengkap }}"
+            placeholder="Masukkan nama lengkap"
+            class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+          />
+        </div>
+
+        <!-- Angkatan & Semester -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="profAngkatan" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Angkatan <span class="text-blush-500">*</span>
+            </label>
+            <input
+              id="profAngkatan"
+              type="number"
+              name="angkatan"
+              required
+              min="2018"
+              max="2030"
+              value="{{ mhs.angkatan or 2024 }}"
+              class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+            />
+          </div>
+
+          <div>
+            <label for="profSemester" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Semester Saat Ini <span class="text-blush-500">*</span>
+            </label>
+            <select
+              id="profSemester"
+              name="semester"
+              required
+              class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+            >
+              {% for smt in range(1, 15) %}
+              <option value="{{ smt }}" {{ 'selected' if (mhs.semester|int) == smt else '' }}>
+                Semester {{ smt }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Dosen PA -->
+        <div>
+          <label for="profDosenPa" class="block text-xs font-semibold text-plum-700 mb-1.5">
+            Dosen Pembimbing Akademik (PA)
+            <span class="text-plum-500 font-normal">(Opsional)</span>
+          </label>
+          <select
+            id="profDosenPa"
+            name="dosen_pa_id"
+            class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+          >
+            <option value="">Belum dipilih / Kosongkan</option>
+            {% for pa in daftar_pa %}
+            <option value="{{ pa.id }}" {{ 'selected' if mhs.dosen_pa_id == pa.id else '' }}>
+              {{ pa.nama_lengkap }}
+            </option>
+            {% endfor %}
+          </select>
+          <p class="text-[11px] text-plum-500 mt-1">
+            Memilih Dosen PA membuat hasil konsultasimu langsung muncul di Portal Dosen PA tersebut untuk divalidasi.
+          </p>
+        </div>
+      </section>
+
+      <!-- Bagian 2: Keamanan & Ubah Kata Sandi -->
+      <section class="animate-fade-up stagger-2 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex items-start gap-3 pb-3 border-b border-cream-200">
+          <span class="w-8 h-8 rounded-xl bg-lilac-100 text-lilac-600 font-display font-bold text-sm flex items-center justify-center shrink-0">
+            2
+          </span>
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-plum-900">
+              Ubah Kata Sandi <span class="text-xs font-normal text-plum-500">(Opsional)</span>
+            </h2>
+            <p class="text-xs text-plum-500 mt-0.5">
+              Biarkan ketiga kolom di bawah kosong jika kamu hanya ingin mengubah data profil.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <label for="profPassLama" class="block text-xs font-semibold text-plum-700 mb-1.5">
+            Kata Sandi Saat Ini
+          </label>
+          <div class="relative">
+            <input
+              id="profPassLama"
+              type="password"
+              name="password_lama"
+              autocomplete="current-password"
+              placeholder="Wajib diisi jika ingin mengganti kata sandi"
+              class="w-full min-h-[46px] pl-4 pr-12 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300 focus:border-lilac-400 transition"
+            />
+            <button
+              type="button"
+              onclick="togglePassProfil('profPassLama', this)"
+              aria-label="Tampilkan sandi saat ini"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-plum-500 hover:text-lilac-600 hover:bg-lilac-50 inline-flex items-center justify-center transition"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="profPassBaru" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Kata Sandi Baru
+            </label>
+            <div class="relative">
+              <input
+                id="profPassBaru"
+                type="password"
+                name="password_baru"
+                minlength="5"
+                autocomplete="new-password"
+                placeholder="Minimal 5 karakter"
+                class="w-full min-h-[46px] pl-4 pr-12 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300 focus:border-lilac-400 transition"
+              />
+              <button
+                type="button"
+                onclick="togglePassProfil('profPassBaru', this)"
+                aria-label="Tampilkan sandi baru"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-plum-500 hover:text-lilac-600 hover:bg-lilac-50 inline-flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="profPassKonf" class="block text-xs font-semibold text-plum-700 mb-1.5">
+              Ulangi Kata Sandi Baru
+            </label>
+            <div class="relative">
+              <input
+                id="profPassKonf"
+                type="password"
+                name="konfirmasi_password_baru"
+                minlength="5"
+                autocomplete="new-password"
+                placeholder="Ketik ulang sandi baru"
+                class="w-full min-h-[46px] pl-4 pr-12 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300 focus:border-lilac-400 transition"
+              />
+              <button
+                type="button"
+                onclick="togglePassProfil('profPassKonf', this)"
+                aria-label="Tampilkan konfirmasi sandi baru"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-plum-500 hover:text-lilac-600 hover:bg-lilac-50 inline-flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p id="errPassProfil" class="hidden text-xs font-semibold text-blush-700 bg-blush-50 border border-blush-200 rounded-2xl px-4 py-2.5"></p>
+      </section>
+
+      <!-- Tombol Simpan -->
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
+        <a
+          href="{{ url_for('mahasiswa_dashboard') }}"
+          class="btn-bouncy min-h-[46px] px-5 py-2.5 rounded-2xl border border-cream-300 bg-white hover:bg-cream-200 text-plum-700 text-xs sm:text-sm font-semibold inline-flex items-center justify-center"
+        >
+          Batal
+        </a>
+        <button
+          type="submit"
+          class="btn-bouncy min-h-[46px] px-7 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-xs sm:text-sm font-bold shadow-glow inline-flex items-center justify-center gap-2"
+        >
+          <span>Simpan Perubahan Profil</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Kolom Kanan (4 Kolom): Ringkasan Akun & Info Dosen PA -->
+    <aside class="lg:col-span-4 space-y-5">
+      <!-- Kartu Dosen PA Terhubung -->
+      <section class="animate-fade-up stagger-2 rounded-3xl border border-powder-200 bg-gradient-to-br from-powder-50/90 via-white to-lilac-50/60 p-5 shadow-xs space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-powder-500 text-white font-display font-bold text-sm flex items-center justify-center shadow-xs shrink-0">
+            PA
+          </span>
+          <div>
+            <span class="block text-[10.5px] font-bold uppercase tracking-wider text-powder-700">
+              Dosen PA Saat Ini
+            </span>
+            <h3 class="font-display font-bold text-sm text-plum-900">
+              {{ info_pa.nama_lengkap if info_pa else 'Belum Dipilih' }}
+            </h3>
+          </div>
+        </div>
+
+        {% if info_pa %}
+        <div class="rounded-2xl bg-white/90 border border-cream-200 p-3.5 text-xs space-y-1.5 text-plum-700">
+          <p>
+            <span class="text-plum-500">NIDN / NIP:</span>
+            <strong class="font-mono text-plum-900">{{ info_pa.nidn or '-' }}</strong>
+          </p>
+          <p>
+            <span class="text-plum-500">Kontak WA:</span>
+            <strong class="text-plum-900">{{ 'Tersedia di Beranda & Hasil' if info_pa.kontak_wa else 'Belum diatur' }}</strong>
+          </p>
+        </div>
+        {% else %}
+        <p class="text-xs text-plum-600 leading-relaxed">
+          Kamu belum menghubungkan akun ke Dosen PA. Pilih salah satu Dosen PA pada formulir di samping bila ingin mencoba alur validasi bimbingan.
+        </p>
+        {% endif %}
+      </section>
+
+      <!-- Kartu Ringkasan & Ketentuan Profil -->
+      <section class="animate-fade-up stagger-3 rounded-3xl border border-cream-300 bg-white p-5 shadow-xs space-y-3.5 text-xs">
+        <h3 class="font-display font-bold text-sm text-plum-900">Ringkasan Akun</h3>
+        <div class="space-y-2 text-plum-700">
+          <div class="flex items-center justify-between py-1.5 border-b border-cream-200">
+            <span class="text-plum-500">Terdaftar Sejak</span>
+            <strong class="text-plum-900">
+              {{ mhs.created_at.strftime('%d %b %Y') if mhs.created_at else '-' }}
+            </strong>
+          </div>
+          <div class="flex items-center justify-between py-1.5 border-b border-cream-200">
+            <span class="text-plum-500">Total Konsultasi</span>
+            <strong class="text-blush-600">{{ mhs.total_konsultasi or 0 }} sesi</strong>
+          </div>
+          <div class="flex items-center justify-between py-1.5">
+            <span class="text-plum-500">Status Akun</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-700 border border-mint-200 font-bold text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+              Aktif
+            </span>
+          </div>
+        </div>
+        <p class="text-[11px] text-plum-500 leading-relaxed pt-1">
+          Perubahan nama, angkatan, maupun semester langsung tersinkronisasi tanpa perlu keluar akun terlebih dahulu.
+        </p>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block mhs_scripts %}
+<script>
+  function togglePassProfil(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const isHidden = inp.type === "password";
+    inp.type = isHidden ? "text" : "password";
+    btn.innerHTML = isHidden
+      ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+
+  function validasiFormProfil() {
+    const lama = document.getElementById("profPassLama")?.value || "";
+    const baru = document.getElementById("profPassBaru")?.value || "";
+    const konf = document.getElementById("profPassKonf")?.value || "";
+    const err = document.getElementById("errPassProfil");
+
+    const tampilErr = (pesan) => {
+      if (err) {
+        err.textContent = pesan;
+        err.classList.remove("hidden");
+      }
+      return false;
+    };
+
+    if (baru || konf) {
+      if (!lama) return tampilErr("Masukkan kata sandi saat ini untuk mengonfirmasi perubahan kata sandi.");
+      if (baru.length < 5) return tampilErr("Kata sandi baru minimal 5 karakter.");
+      if (baru !== konf) return tampilErr("Konfirmasi kata sandi baru belum cocok. Periksa kembali ya.");
+    }
+
+    if (err) err.classList.add("hidden");
+    return true;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Riwayat Konsultasi Mahasiswa{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  <!-- Header Halaman -->
+  <div class="animate-fade-up flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blush-600">
+        <span class="w-1.5 h-1.5 rounded-full bg-blush-500"></span>
+        Monitoring &amp; Audit Jejak
+      </span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">
+        Riwayat Konsultasi Mahasiswa
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Telusuri profil Transkrip Nilai, status keputusan, serta jejak penalaran tiap sesi konsultasi mahasiswa.
+      </p>
+    </div>
+
+    <div class="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-2xl bg-white border border-cream-300 text-xs font-bold text-plum-900 shadow-sm shrink-0">
+      <span class="w-2 h-2 rounded-full bg-lilac-500"></span>
+      <span>Menampilkan {{ daftar|length }} sesi</span>
+    </div>
+  </div>
+
+  <!-- Toolbar Pencarian & Pil Filter Status -->
+  <section class="animate-fade-up stagger-1 bg-white rounded-3xl border border-cream-300 p-4 sm:p-5 shadow-soft space-y-4">
+    <form
+      method="GET"
+      action="{{ url_for('admin_monitoring') }}"
+      class="flex flex-col lg:flex-row gap-3"
+    >
+      <div class="relative flex-1">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-plum-500 pointer-events-none">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <input
+          type="text"
+          name="q"
+          value="{{ q }}"
+          placeholder="Cari NIM, nama mahasiswa, atau nama peminatan..."
+          class="w-full min-h-[46px] pl-11 pr-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:border-blush-400 focus:outline-none transition"
+        />
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+        <select
+          name="status"
+          class="min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 text-sm bg-cream-50 text-plum-900 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:border-blush-400 focus:outline-none transition"
+        >
+          <option value="">Semua Status Keputusan</option>
+          <option value="rekomendasi_tunggal" {{ 'selected' if status_filter == 'rekomendasi_tunggal' }}>Rekomendasi Jelas (1 Peminatan)</option>
+          <option value="konsultasi_konflik" {{ 'selected' if status_filter == 'konsultasi_konflik' }}>Multi-Peminatan (Konflik P6)</option>
+          <option value="konsultasi_ipk" {{ 'selected' if status_filter == 'konsultasi_ipk' }}>Prioritas IPK (&lt; 2,75 / P7)</option>
+          <option value="konsultasi_belum_memenuhi" {{ 'selected' if status_filter == 'konsultasi_belum_memenuhi' }}>Belum Memenuhi Syarat</option>
+        </select>
+
+        <button
+          type="submit"
+          class="btn-bouncy min-h-[46px] px-6 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-sm font-bold shadow-glow"
+        >
+          Cari Data
+        </button>
+
+        {% if q or status_filter %}
+        <a
+          href="{{ url_for('admin_monitoring') }}"
+          class="btn-bouncy min-h-[46px] px-4 py-2.5 rounded-2xl border border-cream-300 bg-white text-plum-700 text-sm font-semibold hover:bg-cream-200 inline-flex items-center justify-center"
+        >
+          Reset
+        </a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Pil Filter Cepat Status -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-cream-200">
+      <a
+        href="{{ url_for('admin_monitoring', q=q) if q else url_for('admin_monitoring') }}"
+        class="min-h-[34px] inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition {{ 'bg-plum-900 text-white shadow-sm' if not status_filter else 'bg-cream-100 text-plum-700 hover:bg-cream-200' }}"
+      >
+        Semua Status
+      </a>
+      <a
+        href="{{ url_for('admin_monitoring', status='rekomendasi_tunggal', q=q) if q else url_for('admin_monitoring', status='rekomendasi_tunggal') }}"
+        class="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition {{ 'bg-mint-600 text-white shadow-sm' if status_filter == 'rekomendasi_tunggal' else 'bg-mint-50 text-mint-700 border border-mint-200 hover:bg-mint-100' }}"
+      >
+        <span class="w-1.5 h-1.5 rounded-full {{ 'bg-white' if status_filter == 'rekomendasi_tunggal' else 'bg-mint-500' }}"></span>
+        <span>Rekomendasi Jelas</span>
+      </a>
+      <a
+        href="{{ url_for('admin_monitoring', status='konsultasi_konflik', q=q) if q else url_for('admin_monitoring', status='konsultasi_konflik') }}"
+        class="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition {{ 'bg-peach-500 text-white shadow-sm' if status_filter == 'konsultasi_konflik' else 'bg-peach-50 text-peach-700 border border-peach-200 hover:bg-peach-100' }}"
+      >
+        <span class="w-1.5 h-1.5 rounded-full {{ 'bg-white' if status_filter == 'konsultasi_konflik' else 'bg-peach-500' }}"></span>
+        <span>Multi-Peminatan (P5)</span>
+      </a>
+      <a
+        href="{{ url_for('admin_monitoring', status='konsultasi_ipk', q=q) if q else url_for('admin_monitoring', status='konsultasi_ipk') }}"
+        class="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition {{ 'bg-blush-500 text-white shadow-sm' if status_filter == 'konsultasi_ipk' else 'bg-blush-50 text-blush-700 border border-blush-200 hover:bg-blush-100' }}"
+      >
+        <span class="w-1.5 h-1.5 rounded-full {{ 'bg-white' if status_filter == 'konsultasi_ipk' else 'bg-blush-500' }}"></span>
+        <span>Prioritas IPK (P7)</span>
+      </a>
+      <a
+        href="{{ url_for('admin_monitoring', status='konsultasi_belum_memenuhi', q=q) if q else url_for('admin_monitoring', status='konsultasi_belum_memenuhi') }}"
+        class="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition {{ 'bg-lilac-600 text-white shadow-sm' if status_filter == 'konsultasi_belum_memenuhi' else 'bg-lilac-50 text-lilac-700 border border-lilac-200 hover:bg-lilac-100' }}"
+      >
+        <span class="w-1.5 h-1.5 rounded-full {{ 'bg-white' if status_filter == 'konsultasi_belum_memenuhi' else 'bg-lilac-500' }}"></span>
+        <span>Belum Memenuhi</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- GRID KARTU RIWAYAT KONSULTASI (1 -> 2 -> 3 KOLOM) -->
+  {% if daftar %}
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-5">
+    {% for row in daftar %}
+    {% set is_ok = row.status_keputusan == 'rekomendasi_tunggal' %}
+    {% set is_konflik = row.status_keputusan == 'konsultasi_konflik' %}
+    {% set is_ipk = row.status_keputusan == 'konsultasi_ipk' %}
+    {% set detail = row.get('detail_nilai', {}) or {} %}
+    {% set sumber_pdf = detail.get('sumber_input') == 'pdf_transkrip' %}
+    {% set mkp_jalan = detail.get('status_mkp_berjalan', '') %}
+    {% set kandidat = row.trace.get('kandidat_peminatan', []) %}
+
+    <article
+      class="animate-fade-up card-hover group relative bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-sm flex flex-col justify-between"
+      style="animation-delay: {{ [loop.index0 * 45, 270]|min }}ms"
+    >
+      <!-- Garis Aksen Status di Bagian Paling Atas Kartu -->
+      <div class="h-1.5 w-full {{ 'bg-gradient-to-r from-mint-500 to-mint-600' if is_ok else ('bg-gradient-to-r from-peach-400 to-peach-500' if is_konflik else ('bg-gradient-to-r from-blush-500 to-blush-600' if is_ipk else 'bg-gradient-to-r from-lilac-400 to-lilac-600')) }}"></div>
+
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <!-- Zona 1: Profil Mahasiswa & Waktu -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blush-100 via-lilac-100 to-peach-100 border border-blush-200/60 text-blush-700 font-display font-bold text-base flex items-center justify-center shrink-0">
+                {{ (row.nama_lengkap or 'M')[0]|upper }}
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-display font-bold text-base text-plum-900 truncate leading-snug" title="{{ row.nama_lengkap }}">
+                  {{ row.nama_lengkap }}
+                </h2>
+                <div class="flex items-center gap-1.5 text-[11px] text-plum-500 mt-0.5">
+                  <span class="font-mono font-semibold text-plum-700">{{ row.nim }}</span>
+                  <span>&middot;</span>
+                  <span>Smt {{ row.semester }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <span class="block text-[11px] font-bold text-plum-700">{{ row.created_at.strftime('%d %b %Y') }}</span>
+              <span class="block text-[10px] text-plum-500 mt-0.5">{{ row.created_at.strftime('%H:%M WIB') }}</span>
+            </div>
+          </div>
+
+          <!-- Zona 2: Kotak Sorotan Keputusan & Kode Aturan -->
+          <div class="rounded-2xl p-4 border {{ 'bg-mint-50/55 border-mint-200' if is_ok else ('bg-peach-50/65 border-peach-200' if is_konflik else ('bg-blush-50/65 border-blush-200' if is_ipk else 'bg-lilac-50/60 border-lilac-200')) }}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider {{ 'text-mint-700' if is_ok else ('text-peach-700' if is_konflik else ('text-blush-700' if is_ipk else 'text-lilac-700')) }}">
+                <span class="w-1.5 h-1.5 rounded-full {{ 'bg-mint-500' if is_ok else ('bg-peach-500' if is_konflik else ('bg-blush-500' if is_ipk else 'bg-lilac-500')) }}"></span>
+                {% if is_ok %}Rekomendasi Tunggal{% elif is_konflik %}Konflik Multi-Peminatan{% elif is_ipk %}Gerbang IPK &lt; 2,75{% else %}Belum Memenuhi Syarat{% endif %}
+              </span>
+
+              {% if row.trace.aturan_terpicu %}
+              <span class="px-2 py-0.5 rounded-lg bg-white/90 border border-cream-300 font-mono text-[10px] font-bold text-plum-900">
+                {{ row.trace.aturan_terpicu|join(', ') }}
+              </span>
+              {% else %}
+              <span class="px-2 py-0.5 rounded-lg bg-white/80 text-[10px] font-semibold text-plum-500">
+                0 Match
+              </span>
+              {% endif %}
+            </div>
+
+            <p class="font-display font-bold text-sm sm:text-[15px] text-plum-900 leading-snug">
+              {{ row.hasil_keputusan }}
+            </p>
+
+            {% if kandidat|length > 1 %}
+            <p class="text-[11px] text-peach-700 font-medium mt-1.5">
+              Memenuhi <strong>{{ kandidat|length }} peminatan</strong> sekaligus &mdash; siap diskusi Dosen PA.
+            </p>
+            {% endif %}
+          </div>
+
+          <!-- Zona 3: Snapshot Akademik (IPK + 4 Indeks Rumpun) -->
+          <div class="grid grid-cols-5 gap-1.5 text-center">
+            <div class="rounded-xl py-2 px-1 border {{ 'bg-blush-50 border-blush-300' if row.fakta.ipk < 2.75 else 'bg-plum-900 border-plum-900' }}">
+              <span class="block text-[9px] font-bold uppercase tracking-wider {{ 'text-blush-600' if row.fakta.ipk < 2.75 else 'text-blush-200' }}">IPK</span>
+              <span class="block font-display text-xs font-bold mt-0.5 {{ 'text-blush-700' if row.fakta.ipk < 2.75 else 'text-white' }}">
+                {{ "%.2f"|format(row.fakta.ipk) }}
+              </span>
+            </div>
+            <div class="rounded-xl py-2 px-1 bg-cream-100 border border-cream-300/80">
+              <span class="block text-[9px] font-bold uppercase text-plum-500">Data</span>
+              <span class="block font-display text-xs font-bold text-plum-900 mt-0.5">{{ "%.2f"|format(row.fakta.rata_data) }}</span>
+            </div>
+            <div class="rounded-xl py-2 px-1 bg-cream-100 border border-cream-300/80">
+              <span class="block text-[9px] font-bold uppercase text-plum-500">AI</span>
+              <span class="block font-display text-xs font-bold text-plum-900 mt-0.5">{{ "%.2f"|format(row.fakta.rata_algoritma_ai) }}</span>
+            </div>
+            <div class="rounded-xl py-2 px-1 bg-cream-100 border border-cream-300/80">
+              <span class="block text-[9px] font-bold uppercase text-plum-500">Web</span>
+              <span class="block font-display text-xs font-bold text-plum-900 mt-0.5">{{ "%.2f"|format(row.fakta.rata_rpl_cloud) }}</span>
+            </div>
+            <div class="rounded-xl py-2 px-1 bg-cream-100 border border-cream-300/80">
+              <span class="block text-[9px] font-bold uppercase text-plum-500">IMK</span>
+              <span class="block font-display text-xs font-bold text-plum-900 mt-0.5">{{ "%.2f"|format(row.fakta.get('nilai_imk', 0)|float) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zona 4: Footer Metadata & Tombol Audit -->
+        <div class="pt-3.5 border-t border-cream-200 flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            {% if sumber_pdf %}
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-lilac-50 text-lilac-700 border border-lilac-200/80 text-[10px] font-bold">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              <span>PDF SIA</span>
+            </span>
+            {% else %}
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-cream-200 text-plum-700 text-[10px] font-semibold">
+              Manual Transkrip
+            </span>
+            {% endif %}
+
+            {% if mkp_jalan %}
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-peach-50 text-peach-700 border border-peach-200 text-[10px] font-bold" title="{{ mkp_jalan }}">
+              Smt 5+
+            </span>
+            {% endif %}
+          </div>
+
+          <a
+            href="{{ url_for('admin_monitoring_detail', riwayat_id=row.id) }}"
+            class="btn-bouncy min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-500 text-blush-700 hover:text-white border border-blush-200/80 hover:border-blush-500 text-xs font-bold transition shrink-0"
+          >
+            <span>Audit Jejak</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <!-- Empty State -->
+  <section class="animate-fade-up bg-white rounded-3xl border border-cream-300 p-12 text-center flex flex-col items-center shadow-soft">
+    <svg class="w-24 h-20 mb-4 animate-float" viewBox="0 0 120 100" fill="none" aria-hidden="true">
+      <ellipse cx="60" cy="88" rx="40" ry="7" fill="#F0DCE6" fill-opacity="0.7" />
+      <circle cx="54" cy="46" r="22" fill="#FDF1F6" stroke="#E887B0" stroke-width="2.5" />
+      <line x1="70" y1="62" x2="86" y2="78" stroke="#9B7EDE" stroke-width="4" stroke-linecap="round" />
+      <path class="animate-sparkle" d="M96 20L98 25L103 27L98 29L96 34L94 29L89 27L94 25L96 20Z" fill="#D95B8A" />
+    </svg>
+    <h2 class="font-display font-bold text-lg text-plum-900">Data Konsultasi Tidak Ditemukan</h2>
+    <p class="text-xs text-plum-500 mt-1.5 max-w-sm leading-relaxed">
+      {% if q or status_filter %}
+      Tidak ada sesi konsultasi yang cocok dengan kata kunci atau filter status yang dipilih.
+      {% else %}
+      Belum ada mahasiswa yang melakukan konsultasi peminatan skripsi.
+      {% endif %}
+    </p>
+    {% if q or status_filter %}
+    <a
+      href="{{ url_for('admin_monitoring') }}"
+      class="btn-bouncy mt-5 min-h-[42px] px-5 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 text-white text-xs font-bold shadow-glow inline-flex items-center"
+    >
+      Tampilkan Semua Riwayat
+    </a>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

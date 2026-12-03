@@ -1,0 +1,1224 @@
+{% extends "admin/base_admin.html" %} {% block admin_title %}Validasi &amp; Peta
+Pedoman{% endblock %} {% block admin_content %} {% set ns = namespace(penuh=0,
+belum=0) %} {% for item in matriks %} {% if item.status_cakupan ==
+'TERVERIFIKASI PENUH' %} {% set ns.penuh = ns.penuh + 1 %} {% else %} {% set
+ns.belum = ns.belum + 1 %} {% endif %} {% endfor %} {% set tab_awal = active_tab
+if active_tab in ('skenario', 'peta') else 'skenario' %}
+
+<div class="space-y-6">
+  <!-- Header Halaman -->
+  <div
+    class="animate-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+  >
+    <div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900">
+        Validasi Regresi &amp; Peta Pedoman (RTM)
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Uji akurasi mesin inferensi terhadap seluruh skenario regresi dan pantau
+        keterlacakan pedoman Prodi P1–P6 dalam satu halaman.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0 print:hidden">
+      <a
+        href="{{ url_for('admin_pengujian', tab=tab_awal) }}"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl border border-lilac-200 bg-lilac-50 text-lilac-700 hover:bg-lilac-500 hover:text-white text-xs font-bold transition"
+      >
+        <svg
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Jalankan Ulang</span>
+      </a>
+      <button
+        type="button"
+        onclick="cetakPetaPedoman()"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl border border-cream-300 bg-white hover:bg-blush-50 hover:border-blush-200 text-plum-900 text-xs font-bold shadow-xs transition"
+      >
+        <svg
+          class="w-4 h-4 text-blush-500"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path
+            d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+          />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+        <span>Cetak Peta (PDF)</span>
+      </button>
+      <button
+        type="button"
+        onclick="openModal('modalTambahUji')"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-xs font-bold shadow-glow"
+      >
+        <svg
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Skenario Baru</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4 Kartu Ringkasan KPI (Selalu Tampil di Atas) -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div
+      class="animate-fade-up stagger-1 card-hover bg-white rounded-3xl border border-cream-300 p-5"
+    >
+      <p class="text-[11px] font-bold uppercase tracking-wider text-plum-500">
+        Total Skenario
+      </p>
+      <p class="font-display text-3xl font-bold text-plum-900 mt-1.5">
+        {{ uji.total_skenario }}
+      </p>
+      <p class="text-[11px] text-plum-500 mt-1">
+        {{ matriks|length }} pedoman dipetakan (P1–P6)
+      </p>
+    </div>
+
+    <div
+      class="animate-fade-up stagger-2 card-hover bg-white rounded-3xl border border-mint-200 p-5"
+    >
+      <p class="text-[11px] font-bold uppercase tracking-wider text-mint-700">
+        Lulus Uji
+      </p>
+      <p class="font-display text-3xl font-bold text-mint-700 mt-1.5">
+        {{ uji.jumlah_lulus }}
+      </p>
+      <p class="text-[11px] text-mint-700/80 mt-1">
+        {{ ns.penuh }}/{{ matriks|length }} pedoman terverifikasi
+      </p>
+    </div>
+
+    <div
+      class="animate-fade-up stagger-3 card-hover rounded-3xl border p-5 {{ 'border-blush-300 bg-blush-50/60' if uji.jumlah_gagal > 0 else 'bg-white border-cream-300' }}"
+    >
+      <p
+        class="text-[11px] font-bold uppercase tracking-wider {{ 'text-blush-600' if uji.jumlah_gagal > 0 else 'text-plum-500' }}"
+      >
+        Tidak Cocok
+      </p>
+      <p
+        class="font-display text-3xl font-bold mt-1.5 {{ 'text-blush-600' if uji.jumlah_gagal > 0 else 'text-plum-700' }}"
+      >
+        {{ uji.jumlah_gagal }}
+      </p>
+      <p class="text-[11px] text-plum-500 mt-1">
+        {{ ns.belum }} pedoman perlu perhatian
+      </p>
+    </div>
+
+    <div
+      class="animate-fade-up stagger-4 card-hover rounded-3xl p-5 bg-gradient-to-br from-blush-500 to-lilac-500 text-white shadow-soft"
+    >
+      <p class="text-[11px] font-bold uppercase tracking-wider text-white/80">
+        Tingkat Akurasi
+      </p>
+      <p class="font-display text-3xl font-bold mt-1.5">
+        {{ uji.persentase_lulus }}%
+      </p>
+      <p class="text-[11px] text-white/85 mt-1">Validasi regresi otomatis</p>
+    </div>
+  </div>
+
+  <!-- Bar Switcher 2 Tab Pill -->
+  <div
+    class="animate-fade-up stagger-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-cream-300 p-3 shadow-xs print:hidden"
+  >
+    <div
+      class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-cream-200/85 border border-cream-300/70 self-start"
+      role="tablist"
+    >
+      <button
+        type="button"
+        id="tabBtnSkenario"
+        role="tab"
+        aria-selected="{{ 'true' if tab_awal == 'skenario' else 'false' }}"
+        onclick="bukaTabValidasi('skenario')"
+        class="min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 {{ 'font-bold bg-white text-blush-600 shadow-sm border border-blush-200/80' if tab_awal == 'skenario' else 'font-semibold text-plum-600 hover:text-plum-900' }}"
+      >
+        <span>1. Uji Skenario Regresi</span>
+        <span
+          class="px-2 py-0.5 rounded-full text-[10.5px] font-bold {{ 'bg-mint-100 text-mint-700' if uji.jumlah_gagal == 0 else 'bg-blush-100 text-blush-700' }}"
+        >
+          {{ uji.jumlah_lulus }}/{{ uji.total_skenario }}
+        </span>
+      </button>
+      <button
+        type="button"
+        id="tabBtnPeta"
+        role="tab"
+        aria-selected="{{ 'true' if tab_awal == 'peta' else 'false' }}"
+        onclick="bukaTabValidasi('peta')"
+        class="min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 {{ 'font-bold bg-white text-blush-600 shadow-sm border border-blush-200/80' if tab_awal == 'peta' else 'font-semibold text-plum-600 hover:text-plum-900' }}"
+      >
+        <span>2. Peta Pedoman (RTM)</span>
+        <span
+          class="px-2 py-0.5 rounded-full text-[10.5px] font-bold {{ 'bg-mint-100 text-mint-700' if ns.belum == 0 else 'bg-blush-100 text-blush-700' }}"
+        >
+          {{ ns.penuh }}/{{ matriks|length }}
+        </span>
+      </button>
+    </div>
+
+    <a
+      href="{{ url_for('admin_aturan') }}"
+      class="text-xs font-bold text-lilac-700 hover:text-blush-600 px-2 transition self-start sm:self-auto"
+    >
+      &larr; Kembali ke Aturan &amp; Kesehatan
+    </a>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: UJI SKENARIO REGRESI                               -->
+  <!-- ========================================================= -->
+  <div
+    id="tabPanelSkenario"
+    class="{{ 'hidden' if tab_awal != 'skenario' else '' }} space-y-5 animate-pop-in"
+  >
+    <!-- Filter Cepat Status Uji -->
+    <div
+      class="bg-white rounded-3xl border border-cream-300 p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs print:hidden"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="filterSkenario('semua', this)"
+          class="filter-uji-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blush-500 text-white shadow-xs transition"
+        >
+          Semua ({{ uji.total_skenario }})
+        </button>
+        <button
+          type="button"
+          onclick="filterSkenario('lulus', this)"
+          class="filter-uji-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-100 text-plum-700 hover:bg-cream-200 transition"
+        >
+          Lulus ({{ uji.jumlah_lulus }})
+        </button>
+        <button
+          type="button"
+          onclick="filterSkenario('gagal', this)"
+          class="filter-uji-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-100 text-plum-700 hover:bg-cream-200 transition"
+        >
+          Gagal ({{ uji.jumlah_gagal }})
+        </button>
+      </div>
+      <span class="text-xs text-plum-500 px-2">
+        Klik <strong>Detail</strong> untuk memeriksa input &amp; jejak penalaran
+        tiap skenario
+      </span>
+    </div>
+
+    <!-- Tabel & Kartu Hasil Uji -->
+    <section
+      class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft"
+    >
+      <!-- Desktop Table -->
+      <div class="hidden lg:block overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead
+            class="bg-cream-200/70 uppercase tracking-wider text-[11px] text-plum-500 border-b border-cream-300/70"
+          >
+            <tr>
+              <th class="px-4 py-3.5 font-bold">Kode</th>
+              <th class="px-4 py-3.5 font-bold">Skenario &amp; Pedoman</th>
+              <th class="px-4 py-3.5 font-bold">Hasil Diharapkan</th>
+              <th class="px-4 py-3.5 font-bold">Hasil Sistem</th>
+              <th class="px-4 py-3.5 font-bold">Status</th>
+              <th class="px-4 py-3.5 font-bold text-right print:hidden">
+                Aksi
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-cream-200">
+            {% for row in uji.hasil_uji %}
+            <tr
+              class="row-uji transition-colors {{ 'bg-blush-50/50 hover:bg-blush-50' if not row.lulus else 'hover:bg-blush-50/30' }}"
+              data-status="{{ 'lulus' if row.lulus else 'gagal' }}"
+            >
+              <td
+                class="px-4 py-4 font-mono font-bold text-plum-900 whitespace-nowrap"
+              >
+                {{ row.kode_uji }}
+              </td>
+              <td class="px-4 py-4">
+                <p class="font-bold text-plum-900">{{ row.nama_skenario }}</p>
+                <p class="text-[11px] text-plum-500 mt-0.5">
+                  <span class="font-bold text-lilac-700"
+                    >{{ row.kode_pedoman }}</span
+                  >
+                  &middot; {{ row.kategori_uji }}
+                </p>
+              </td>
+              <td class="px-4 py-4 text-plum-700">{{ row.expected }}</td>
+              <td
+                class="px-4 py-4 font-bold {{ 'text-mint-700' if row.lulus else 'text-blush-600' }}"
+              >
+                {{ row.actual }}
+              </td>
+              <td class="px-4 py-4 whitespace-nowrap">
+                <span
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold {{ 'bg-mint-50 text-mint-700 border border-mint-200' if row.lulus else 'bg-blush-100 text-blush-700 border border-blush-200' }}"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full {{ 'bg-mint-500' if row.lulus else 'bg-blush-500' }}"
+                  ></span>
+                  {{ row.status }}
+                </span>
+              </td>
+              <td class="px-4 py-4 text-right whitespace-nowrap print:hidden">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="lihatTraceUji('{{ row.kode_uji }}')"
+                    class="btn-bouncy min-h-[36px] px-3 py-1.5 rounded-xl bg-lilac-50 text-lilac-700 border border-lilac-200/80 hover:bg-lilac-500 hover:text-white font-bold transition"
+                  >
+                    Detail
+                  </button>
+                  <form
+                    action="{{ url_for('admin_pengujian_hapus', kode_uji=row.kode_uji) }}"
+                    method="POST"
+                    class="inline"
+                  >
+                    <button
+                      type="button"
+                      data-kode="{{ row.kode_uji }}"
+                      data-nama="{{ row.nama_skenario }}"
+                      onclick="mintaHapusUji(this)"
+                      aria-label="Hapus skenario {{ row.kode_uji }}"
+                      class="btn-bouncy min-h-[36px] px-3 py-1.5 rounded-xl bg-blush-50 text-blush-700 border border-blush-200/80 hover:bg-blush-500 hover:text-white font-bold transition"
+                    >
+                      Hapus
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile & Tablet Cards -->
+      <div class="lg:hidden divide-y divide-cream-200">
+        {% for row in uji.hasil_uji %}
+        <div
+          class="card-uji p-4 space-y-3 {{ 'bg-blush-50/40' if not row.lulus else '' }}"
+          data-status="{{ 'lulus' if row.lulus else 'gagal' }}"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span
+                  class="px-2 py-0.5 rounded-lg bg-plum-900 text-white font-mono text-[11px] font-bold"
+                  >{{ row.kode_uji }}</span
+                >
+                <span class="text-[11px] font-bold text-lilac-700"
+                  >{{ row.kode_pedoman }}</span
+                >
+                <span class="text-[11px] text-plum-500 truncate"
+                  >{{ row.kategori_uji }}</span
+                >
+              </div>
+              <p class="font-bold text-sm text-plum-900 mt-1.5">
+                {{ row.nama_skenario }}
+              </p>
+            </div>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 {{ 'bg-mint-50 text-mint-700 border border-mint-200' if row.lulus else 'bg-blush-100 text-blush-700 border border-blush-200' }}"
+            >
+              {{ row.status }}
+            </span>
+          </div>
+
+          <div
+            class="rounded-2xl bg-cream-100/90 border border-cream-200 p-3 text-xs space-y-1"
+          >
+            <p class="text-plum-700">
+              <span class="text-plum-500">Diharapkan:</span> {{ row.expected }}
+            </p>
+            <p
+              class="font-bold {{ 'text-mint-700' if row.lulus else 'text-blush-600' }}"
+            >
+              <span class="font-normal text-plum-500">Hasil Sistem:</span> {{
+              row.actual }}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 print:hidden">
+            <button
+              type="button"
+              onclick="lihatTraceUji('{{ row.kode_uji }}')"
+              class="btn-bouncy min-h-[40px] rounded-xl bg-lilac-50 text-lilac-700 border border-lilac-200/80 hover:bg-lilac-500 hover:text-white text-xs font-bold transition"
+            >
+              Lihat Detail
+            </button>
+            <form
+              action="{{ url_for('admin_pengujian_hapus', kode_uji=row.kode_uji) }}"
+              method="POST"
+              class="w-full"
+            >
+              <button
+                type="button"
+                data-kode="{{ row.kode_uji }}"
+                data-nama="{{ row.nama_skenario }}"
+                onclick="mintaHapusUji(this)"
+                class="btn-bouncy min-h-[40px] w-full rounded-xl bg-blush-50 text-blush-700 border border-blush-200/80 hover:bg-blush-500 hover:text-white text-xs font-bold transition"
+              >
+                Hapus
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div id="emptyFilterUji" class="hidden p-10 text-center">
+        <p class="font-display font-bold text-sm text-plum-900">
+          Tidak ada skenario pada filter ini
+        </p>
+        <p class="text-xs text-plum-500 mt-1">
+          Pilih filter <strong>Semua</strong> untuk melihat seluruh skenario
+          uji.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: PETA PEDOMAN & KETERLACAKAN (RTM)                  -->
+  <!-- ========================================================= -->
+  <div
+    id="tabPanelPeta"
+    class="{{ 'hidden' if tab_awal != 'peta' else '' }} space-y-6 animate-pop-in"
+  >
+    <!-- Matriks Keterlacakan Desktop/Print & Mobile -->
+    <section
+      class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft"
+    >
+      <!-- Desktop & Print View -->
+      <div class="hidden lg:block print:block overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead
+            class="bg-gradient-to-r from-blush-100 via-lilac-100 to-peach-100 text-plum-900 uppercase tracking-wider text-[11px] border-b border-cream-300"
+          >
+            <tr>
+              <th class="px-5 py-4 font-bold">Pedoman</th>
+              <th class="px-5 py-4 font-bold">Isi Ketentuan Prodi SI</th>
+              <th class="px-5 py-4 font-bold">Aturan Terkait</th>
+              <th class="px-5 py-4 font-bold">Skenario Uji</th>
+              <th class="px-5 py-4 font-bold">Cakupan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-cream-200">
+            {% for m in matriks %}
+            <tr class="hover:bg-blush-50/35 transition-colors align-top">
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span
+                  class="px-2.5 py-1 rounded-xl bg-plum-900 text-white font-bold font-mono"
+                  >{{ m.kode_pedoman }}</span
+                >
+                <p class="text-[10px] font-bold text-plum-500 uppercase mt-2">
+                  {{ m.kategori }}
+                </p>
+              </td>
+
+              <td class="px-5 py-4 max-w-md">
+                <p class="font-display font-bold text-sm text-plum-900">
+                  {{ m.judul_singkat }}
+                </p>
+                <p class="text-plum-700 mt-1 leading-relaxed">
+                  {{ m.isi_pedoman }}
+                </p>
+              </td>
+
+              <td class="px-5 py-4 space-y-1.5">
+                {% if m.aturan %} {% for a in m.aturan %}
+                <div
+                  class="px-3 py-2 rounded-xl border {{ 'border-mint-200 bg-mint-50/60' if a.is_active else 'border-blush-200 bg-blush-50' }}"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono font-bold text-plum-900"
+                      >{{ a.kode_aturan }}</span
+                    >
+                    <span
+                      class="text-[10px] font-bold uppercase {{ 'text-mint-700' if a.is_active else 'text-blush-700' }}"
+                    >
+                      ({{ 'Aktif' if a.is_active else 'Nonaktif' }})
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-plum-500 mt-0.5">
+                    {{ 'Gerbang IPK' if a.tipe_aturan == 'hard_gate' else
+                    ('Penengah Konflik' if a.tipe_aturan == 'conflict_rule' else
+                    'Aturan Peminatan') }}
+                  </p>
+                </div>
+                {% endfor %} {% else %}
+                <span class="text-blush-600 font-bold">Belum ada aturan</span>
+                {% endif %}
+              </td>
+
+              <td class="px-5 py-4">
+                <div class="flex flex-wrap gap-1.5">
+                  {% for u in m.skenario_uji %}
+                  <span
+                    title="{{ u.nama_skenario }}"
+                    class="px-2 py-1 rounded-lg font-mono font-bold text-[11px] {{ 'bg-mint-50 text-mint-700 border border-mint-200' if u.status == 'LULUS' else 'bg-blush-100 text-blush-700 border border-blush-200' }}"
+                  >
+                    {{ u.kode_uji }} ({{ u.status }})
+                  </span>
+                  {% else %}
+                  <span class="text-peach-700 font-semibold"
+                    >Belum ada skenario</span
+                  >
+                  {% endfor %}
+                </div>
+              </td>
+
+              <td class="px-5 py-4 whitespace-nowrap">
+                {% if m.status_cakupan == 'TERVERIFIKASI PENUH' %}
+                <span
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-mint-50 text-mint-700 border border-mint-200 font-bold"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+                  Terverifikasi Penuh
+                </span>
+                {% else %}
+                <span
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blush-100 text-blush-700 border border-blush-200 font-bold"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-blush-500"></span>
+                  {{ m.status_cakupan }}
+                </span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile & Tablet Cards -->
+      <div class="lg:hidden print:hidden divide-y divide-cream-200">
+        {% for m in matriks %}
+        <div class="p-4 space-y-3 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span
+                class="px-2.5 py-1 rounded-xl bg-plum-900 text-white font-mono font-bold"
+                >{{ m.kode_pedoman }}</span
+              >
+              <span class="text-[11px] font-bold uppercase text-plum-500"
+                >{{ m.kategori }}</span
+              >
+            </div>
+            {% if m.status_cakupan == 'TERVERIFIKASI PENUH' %}
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-700 border border-mint-200 font-bold text-[11px]"
+              >Terverifikasi</span
+            >
+            {% else %}
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-700 border border-blush-200 font-bold text-[11px]"
+              >{{ m.status_cakupan }}</span
+            >
+            {% endif %}
+          </div>
+
+          <div>
+            <p class="font-display font-bold text-sm text-plum-900">
+              {{ m.judul_singkat }}
+            </p>
+            <p class="text-plum-700 mt-1 leading-relaxed">
+              {{ m.isi_pedoman }}
+            </p>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-cream-200">
+            <div>
+              <p class="text-[11px] font-bold text-plum-500 mb-1">
+                Aturan Terkait:
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                {% for a in m.aturan %}
+                <span
+                  class="px-2.5 py-1 rounded-lg border font-mono font-bold {{ 'border-mint-200 bg-mint-50 text-mint-700' if a.is_active else 'border-blush-200 bg-blush-50 text-blush-700' }}"
+                >
+                  {{ a.kode_aturan }} ({{ 'Aktif' if a.is_active else 'Nonaktif'
+                  }})
+                </span>
+                {% else %}
+                <span class="text-blush-600 font-bold">Belum ada aturan</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-plum-500 mb-1">
+                Skenario Uji:
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                {% for u in m.skenario_uji %}
+                <span
+                  class="px-2 py-0.5 rounded-lg font-mono font-bold text-[11px] {{ 'bg-mint-50 text-mint-700 border border-mint-200' if u.status == 'LULUS' else 'bg-blush-100 text-blush-700 border border-blush-200' }}"
+                >
+                  {{ u.kode_uji }} ({{ u.status }})
+                </span>
+                {% else %}
+                <span class="text-peach-700 font-semibold"
+                  >Belum ada skenario</span
+                >
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Progressive Disclosure: Catatan Mekanisme Evaluasi 3 Tahap (P1-P6) -->
+    <section
+      class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-xs print:hidden"
+    >
+      <button
+        type="button"
+        id="btnToggleCatatan"
+        onclick="toggleCatatanPeta()"
+        aria-expanded="false"
+        aria-controls="bodyCatatanPeta"
+        class="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-lilac-50/40 transition"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <span
+            class="w-9 h-9 rounded-2xl bg-lilac-100 text-lilac-600 flex items-center justify-center shrink-0"
+          >
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="font-display font-bold text-sm text-plum-900">
+              Catatan Cara Kerja Evaluasi Konflik (P5) &amp; Multi-Aturan Path 3
+            </p>
+            <p class="text-xs text-plum-500">
+              Klik untuk membaca ringkasan alur evaluasi 3 tahap sistem pakar.
+            </p>
+          </div>
+        </div>
+        <span
+          id="chevronCatatan"
+          class="w-8 h-8 rounded-xl bg-cream-200 text-plum-700 inline-flex items-center justify-center shrink-0 transition-transform duration-300"
+        >
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </span>
+      </button>
+
+      <div
+        id="bodyCatatanPeta"
+        class="hidden px-5 sm:px-6 pb-5 pt-2 border-t border-cream-200 text-xs text-plum-700 leading-relaxed animate-pop-in"
+      >
+        Ketentuan <strong>P5 (Konflik Lebih dari Satu Peminatan)</strong> tidak
+        bisa ditangani jika sistem berhenti pada kecocokan pertama saja. Oleh
+        karena itu, SIPEMINATAN menjalankan evaluasi 3 tahap:
+        <strong>Gerbang IPK (P6)</strong> dicek terlebih dahulu, dilanjutkan
+        pengecekan menyeluruh pada seluruh 4 jalur resmi
+        <strong>P1–P4</strong> (termasuk jalur penguat Magang IT
+        <strong>R3B</strong> pada P3 yang otomatis dideduplikasi agar tidak
+        memicu konflik palsu), lalu
+        <strong>Aturan Penengah Konflik (P5)</strong> menghitung apabila
+        kandidat jalur berbeda melebihi 1 sebelum menetapkan rekomendasi akhir.
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Inspeksi Detail Skenario -->
+<div
+  id="modalTraceUji"
+  onclick="if (event.target === this) closeModal('modalTraceUji');"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div
+    class="animate-pop-in bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 border border-cream-300 shadow-soft-lg"
+  >
+    <div
+      class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-cream-200"
+    >
+      <div>
+        <h2
+          id="traceTitle"
+          class="font-display font-bold text-lg text-plum-900"
+        >
+          Detail Skenario
+        </h2>
+        <p id="traceSubtitle" class="text-xs text-plum-500 mt-0.5"></p>
+      </div>
+      <button
+        type="button"
+        onclick="closeModal('modalTraceUji')"
+        aria-label="Tutup modal detail"
+        class="w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 inline-flex items-center justify-center text-xl transition shrink-0"
+      >
+        &times;
+      </button>
+    </div>
+    <div id="traceBody" class="space-y-4 text-xs"></div>
+  </div>
+</div>
+
+<!-- Modal Tambah Skenario Uji Baru (4 Jalur Resmi + 10 Indikator & Magang IT) -->
+<div
+  id="modalTambahUji"
+  onclick="if (event.target === this) closeModal('modalTambahUji');"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div
+    class="animate-pop-in bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 border border-cream-300 shadow-soft-lg"
+  >
+    <div
+      class="flex items-center justify-between mb-4 pb-3 border-b border-cream-200"
+    >
+      <div>
+        <h2 class="font-display font-bold text-lg text-plum-900">
+          Tambah Skenario Uji Baru
+        </h2>
+        <p class="text-xs text-plum-500">
+          Buat simulasi nilai Transkrip Nilai untuk menguji ketepatan
+          rekomendasi sistem.
+        </p>
+      </div>
+      <button
+        type="button"
+        onclick="closeModal('modalTambahUji')"
+        aria-label="Tutup modal tambah skenario"
+        class="w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 inline-flex items-center justify-center text-xl transition shrink-0"
+      >
+        &times;
+      </button>
+    </div>
+
+    <form
+      action="{{ url_for('admin_pengujian_tambah') }}"
+      method="POST"
+      class="space-y-4 text-xs"
+    >
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block font-semibold text-plum-700 mb-1">Kode Uji</label>
+          <input
+            type="text"
+            name="kode_uji"
+            required
+            placeholder="Contoh: TC-11"
+            class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 font-mono focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-plum-700 mb-1"
+            >Pedoman Terkait</label
+          >
+          <select
+            name="kode_pedoman_terkait"
+            class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none"
+          >
+            {% for p in pedoman_list %}
+            <option value="{{ p.kode_pedoman }}">
+              {{ p.kode_pedoman }} — {{ p.judul_singkat }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-plum-700 mb-1"
+            >Kategori Uji</label
+          >
+          <input
+            type="text"
+            name="kategori_uji"
+            value="Skenario Kustom"
+            class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-plum-700 mb-1"
+          >Nama Skenario</label
+        >
+        <input
+          type="text"
+          name="nama_skenario"
+          required
+          placeholder="Contoh: Uji Transkrip IPK 3.82 Multi-Peminatan"
+          class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label class="block font-semibold text-plum-700 mb-1"
+          >Hasil yang Diharapkan (Sesuai Pedoman)</label
+        >
+        <select
+          name="expected_keputusan"
+          class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none"
+        >
+          <option value="Data Analytics & Data Science">
+            Data Analytics &amp; Data Science
+          </option>
+          <option value="Artificial Intelligence & Expert System">
+            Artificial Intelligence &amp; Expert System
+          </option>
+          <option value="Cloud Computing, Aplikasi Web & SIG">
+            Cloud Computing, Aplikasi Web &amp; SIG
+          </option>
+          <option value="Multimedia & Aplikasi Interaktif">
+            Multimedia &amp; Aplikasi Interaktif
+          </option>
+          <option value="Konsultasi Dosen PA (Memenuhi >1 Peminatan)">
+            Konsultasi Dosen PA (Memenuhi &gt;1 Peminatan)
+          </option>
+          <option value="Konsultasi Dosen PA (IPK < 2,75)">
+            Konsultasi Dosen PA (IPK &lt; 2,75)
+          </option>
+          <option value="Konsultasi Dosen PA (Belum Memenuhi Syarat)">
+            Konsultasi Dosen PA (Belum Memenuhi Syarat)
+          </option>
+        </select>
+      </div>
+
+      <!-- Simulasi 10 Indikator Nilai + Pendukung -->
+      <div
+        class="p-4 rounded-2xl bg-cream-100 border border-cream-300/80 space-y-3"
+      >
+        <p class="font-display font-bold text-sm text-plum-900">
+          Simulasi Transkrip Nilai (Skala 0.00 – 4.00)
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >IPK Kumulatif</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="ipk"
+              value="3.20"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Rata Data (P1)</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="rata_data"
+              value="2.50"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Struktur Data</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="nilai_struktur_data"
+              value="2.00"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Rata Alg/AI (P2)</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="rata_algoritma_ai"
+              value="2.50"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Statistika</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="nilai_statistika"
+              value="2.00"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Rata Web/Cloud (P3)</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="rata_rpl_cloud"
+              value="2.50"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Sistem Operasi</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              name="nilai_sistem_operasi"
+              value="2.00"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1">IMK (P4)</label>
+            <input
+              type="number"
+              step="0.01"
+              name="nilai_imk"
+              value="2.00"
+              class="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-cream-300 bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Portofolio (P4)</label
+            >
+            <select
+              name="portofolio_multimedia"
+              class="w-full min-h-[38px] px-2 py-1.5 rounded-xl border border-cream-300 bg-white"
+            >
+              <option value="0">0 (Tidak)</option>
+              <option value="1">1 (Ya)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-plum-700 font-medium mb-1"
+              >Magang IT (Penguat P3)</label
+            >
+            <select
+              name="magang_it"
+              class="w-full min-h-[38px] px-2 py-1.5 rounded-xl border border-cream-300 bg-white"
+            >
+              <option value="0">0 (Tidak)</option>
+              <option value="1">1 (Ya)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-plum-700 mb-1"
+          >Catatan Tambahan</label
+        >
+        <input
+          type="text"
+          name="catatan"
+          placeholder="Tujuan atau konteks pengujian skenario ini"
+          class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:ring-2 focus:ring-blush-300 focus:outline-none"
+        />
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-3 border-t border-cream-200">
+        <button
+          type="button"
+          onclick="closeModal('modalTambahUji')"
+          class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 font-semibold hover:bg-cream-200"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="btn-bouncy min-h-[42px] px-5 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 text-white font-bold shadow-soft"
+        >
+          Simpan &amp; Uji
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Skenario -->
+<div
+  id="modalHapusUji"
+  onclick="if (event.target === this) closeModal('modalHapusUji');"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div
+    class="animate-pop-in bg-white rounded-3xl max-w-sm w-full p-6 border border-cream-300 shadow-soft-lg text-center"
+  >
+    <div
+      class="w-12 h-12 rounded-2xl bg-blush-50 text-blush-500 flex items-center justify-center mx-auto mb-3"
+    >
+      <svg
+        class="w-6 h-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
+      </svg>
+    </div>
+    <h3 class="font-display font-bold text-lg text-plum-900">
+      Hapus Skenario
+      <span id="hapusKodeUji" class="font-mono text-blush-600"></span>?
+    </h3>
+    <p
+      id="hapusNamaUji"
+      class="text-xs text-plum-500 mt-1.5 leading-relaxed"
+    ></p>
+    <div class="grid grid-cols-2 gap-2.5 mt-5">
+      <button
+        type="button"
+        onclick="closeModal('modalHapusUji')"
+        class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200"
+      >
+        Batal
+      </button>
+      <button
+        type="button"
+        onclick="eksekusiHapusUji()"
+        class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-bold shadow-soft"
+      >
+        Ya, Hapus
+      </button>
+    </div>
+  </div>
+</div>
+
+<script id="hasilUjiData" type="application/json">
+  {{ uji.hasil_uji|tojson }}
+</script>
+{% endblock %} {% block admin_scripts %}
+<script>
+  const HASIL_UJI = JSON.parse(
+    document.getElementById("hasilUjiData").textContent || "[]",
+  );
+
+  const LABEL_FAKTA = {
+    ipk: "IPK",
+    rata_data: "Rata Data",
+    nilai_struktur_data: "Struktur Data",
+    rata_algoritma_ai: "Rata Alg/AI",
+    nilai_statistika: "Statistika",
+    rata_rpl_cloud: "Rata Web/Cloud",
+    nilai_sistem_operasi: "Sistem Operasi",
+    nilai_imk: "IMK",
+    portofolio_multimedia: "Portofolio",
+    magang_it: "Magang IT",
+  };
+
+  let formHapusUjiAktif = null;
+
+  function bukaTabValidasi(tab) {
+    const panels = {
+      skenario: document.getElementById("tabPanelSkenario"),
+      peta: document.getElementById("tabPanelPeta"),
+    };
+    const btns = {
+      skenario: document.getElementById("tabBtnSkenario"),
+      peta: document.getElementById("tabBtnPeta"),
+    };
+    const activeCls =
+      "min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 font-bold bg-white text-blush-600 shadow-sm border border-blush-200/80";
+    const idleCls =
+      "min-h-[40px] px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all duration-200 inline-flex items-center gap-2 font-semibold text-plum-600 hover:text-plum-900";
+
+    Object.keys(panels).forEach((k) => {
+      if (!panels[k] || !btns[k]) return;
+      const isTarget = k === tab;
+      panels[k].classList.toggle("hidden", !isTarget);
+      btns[k].className = isTarget ? activeCls : idleCls;
+      btns[k].setAttribute("aria-selected", String(isTarget));
+    });
+
+    if (window.history && window.history.replaceState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      window.history.replaceState({}, "", url.toString());
+    }
+  }
+
+  function cetakPetaPedoman() {
+    bukaTabValidasi("peta");
+    setTimeout(() => window.print(), 120);
+  }
+
+  function toggleCatatanPeta() {
+    const body = document.getElementById("bodyCatatanPeta");
+    const btn = document.getElementById("btnToggleCatatan");
+    const icon = document.getElementById("chevronCatatan");
+    if (!body || !btn || !icon) return;
+    const isHidden = body.classList.contains("hidden");
+    body.classList.toggle("hidden");
+    btn.setAttribute("aria-expanded", String(isHidden));
+    icon.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add("hidden");
+    el.classList.remove("flex");
+  }
+
+  function mintaHapusUji(btn) {
+    formHapusUjiAktif = btn.closest("form");
+    document.getElementById("hapusKodeUji").textContent =
+      btn.dataset.kode || "";
+    document.getElementById("hapusNamaUji").textContent =
+      btn.dataset.nama || "";
+    openModal("modalHapusUji");
+  }
+
+  function eksekusiHapusUji() {
+    if (formHapusUjiAktif) formHapusUjiAktif.submit();
+  }
+
+  function lihatTraceUji(kode) {
+    const item = HASIL_UJI.find((x) => x.kode_uji === kode);
+    if (!item) return;
+
+    document.getElementById("traceTitle").textContent =
+      `${item.kode_uji} — ${item.nama_skenario}`;
+    document.getElementById("traceSubtitle").textContent =
+      `Acuan ${item.kode_pedoman} · Status: ${item.status}`;
+
+    const faktaPairs = Object.entries(item.input_fakta || {})
+      .map(([k, v]) => {
+        const lbl = LABEL_FAKTA[k] || k.replace(/_/g, " ");
+        const valText =
+          k === "portofolio_multimedia" ||
+          k === "magang_it" ||
+          k === "magang_tata_kelola"
+            ? Number(v) === 1
+              ? "Ya"
+              : "Tidak"
+            : v;
+        return `<div class="px-3 py-2 rounded-xl bg-cream-100 border border-cream-300/80 flex items-center justify-between gap-2">
+          <span class="text-plum-700">${escHtml(lbl)}</span>
+          <strong class="text-plum-900 font-mono">${escHtml(valText)}</strong>
+        </div>`;
+      })
+      .join("");
+
+    document.getElementById("traceBody").innerHTML = `
+      <div class="p-4 rounded-2xl border ${item.lulus ? "bg-mint-50 border-mint-200" : "bg-blush-50 border-blush-200"} space-y-1.5">
+        <p class="text-plum-900"><strong>Hasil Diharapkan:</strong> ${escHtml(item.expected)}</p>
+        <p class="text-plum-900"><strong>Hasil Sistem:</strong> ${escHtml(item.actual)}</p>
+        <p class="text-plum-700"><strong>Aturan Terpicu:</strong> ${escHtml((item.aturan_terpicu || []).join(", ") || "Belum Memenuhi Kriteria")}</p>
+        <p class="text-plum-700 leading-relaxed pt-1 border-t border-black/5"><strong>Penjelasan:</strong> ${escHtml(item.alasan || "-")}</p>
+      </div>
+      <div>
+        <p class="font-display font-bold text-sm text-plum-900 mb-2">Data Input Simulasi:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${faktaPairs}</div>
+      </div>
+      ${item.catatan ? `<p class="text-plum-500 italic">Catatan: ${escHtml(item.catatan)}</p>` : ""}
+    `;
+    openModal("modalTraceUji");
+  }
+
+  function filterSkenario(mode, clickedBtn) {
+    document.querySelectorAll(".filter-uji-btn").forEach((b) => {
+      b.className =
+        "filter-uji-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-100 text-plum-700 hover:bg-cream-200 transition";
+    });
+    clickedBtn.className =
+      "filter-uji-btn min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blush-500 text-white shadow-xs transition";
+
+    let visible = 0;
+    document.querySelectorAll(".row-uji").forEach((tr) => {
+      const show = mode === "semua" || tr.dataset.status === mode;
+      tr.classList.toggle("hidden", !show);
+      if (show) visible++;
+    });
+
+    document.querySelectorAll(".card-uji").forEach((card) => {
+      const show = mode === "semua" || card.dataset.status === mode;
+      card.classList.toggle("hidden", !show);
+    });
+
+    const emptyEl = document.getElementById("emptyFilterUji");
+    if (emptyEl) emptyEl.classList.toggle("hidden", visible > 0);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeModal("modalTraceUji");
+      closeModal("modalTambahUji");
+      closeModal("modalHapusUji");
+    }
+  });
+</script>
+{% endblock %}

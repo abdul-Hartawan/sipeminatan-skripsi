@@ -1,0 +1,972 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Akun Mahasiswa{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  <!-- Header Halaman -->
+  <div class="animate-fade-up flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blush-600">
+        <span class="w-1.5 h-1.5 rounded-full bg-blush-500"></span>
+        Khusus Admin Prodi
+      </span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">
+        Kelola Akun Mahasiswa
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Daftarkan akun satuan atau impor ratusan mahasiswa sekaligus dari Excel, Word, dan PDF (otomatis memetakan Dosen PA).
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <button
+        type="button"
+        onclick="bukaModalImpor()"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-lilac-600 to-lilac-500 hover:from-lilac-700 hover:to-lilac-600 text-white text-xs sm:text-sm font-bold shadow-soft"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Impor Massal (Excel/Word/PDF)</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="openModal('modalTambahMhs')"
+        class="btn-bouncy min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 text-white text-xs sm:text-sm font-bold shadow-glow"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Tambah Satuan</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bar Pencarian, Filter Angkatan & Filter Dosen PA -->
+  <div class="animate-fade-up stagger-1 bg-white rounded-3xl border border-cream-300 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3 shadow-sm">
+    <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+      <div class="relative flex-1">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-plum-500 pointer-events-none">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="cariMhs"
+          oninput="filterMahasiswa()"
+          placeholder="Cari NIM, nama mahasiswa, angkatan, atau Dosen PA..."
+          class="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-blush-400 transition"
+        />
+      </div>
+
+      <select
+        id="filterAngkatan"
+        onchange="filterMahasiswa()"
+        class="min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs font-semibold text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300"
+      >
+        <option value="">Semua Angkatan</option>
+        {% for angk in angkatan_list %}
+        <option value="{{ angk }}">Angkatan {{ angk }}</option>
+        {% endfor %}
+      </select>
+
+      <select
+        id="filterDosenPa"
+        onchange="filterMahasiswa()"
+        class="min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-xs font-semibold text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-powder-300"
+      >
+        <option value="">Semua Dosen PA</option>
+        <option value="belum">Belum Punya Dosen PA</option>
+        {% for pa in daftar_pa %}
+        <option value="{{ pa.id }}">{{ pa.nama_lengkap }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <span id="counterMhs" class="inline-flex items-center self-start xl:self-center px-3.5 py-1.5 rounded-full bg-lilac-50 text-lilac-700 text-xs font-bold border border-lilac-200/80 shrink-0">
+      Total: {{ daftar_mhs|length }} akun
+    </span>
+  </div>
+
+  <!-- Daftar Mahasiswa -->
+  <section class="animate-fade-up stagger-2 bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-soft">
+    {% if daftar_mhs %}
+    <!-- Tabel Desktop / Tablet -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-cream-200/70 text-[11px] uppercase tracking-wider text-plum-500 border-b border-cream-300/70">
+          <tr>
+            <th class="px-5 py-3.5 font-bold">NIM</th>
+            <th class="px-5 py-3.5 font-bold">Nama Lengkap</th>
+            <th class="px-3.5 py-3.5 font-bold text-center">Angkatan</th>
+            <th class="px-3.5 py-3.5 font-bold text-center">Smt</th>
+            <th class="px-4 py-3.5 font-bold">Dosen PA</th>
+            <th class="px-3.5 py-3.5 font-bold text-center">Sesi</th>
+            <th class="px-5 py-3.5 font-bold text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-cream-200 text-xs">
+          {% for m in daftar_mhs %}
+          <tr
+            class="item-mhs hover:bg-blush-50/40 transition-colors"
+            data-angkatan="{{ m.angkatan }}"
+            data-pa="{{ m.dosen_pa_id if m.dosen_pa_id else 'belum' }}"
+            data-search="{{ (m.nim ~ ' ' ~ m.nama_lengkap ~ ' angkatan ' ~ m.angkatan ~ ' semester ' ~ m.semester ~ ' ' ~ (m.nama_dosen_pa or 'belum di-plot'))|lower }}"
+          >
+            <td class="px-5 py-4 font-mono font-bold text-plum-900 whitespace-nowrap">{{ m.nim }}</td>
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blush-100 to-lilac-100 text-blush-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                  {{ (m.nama_lengkap or 'M')[0]|upper }}
+                </span>
+                <span class="font-bold text-plum-900">{{ m.nama_lengkap }}</span>
+              </div>
+            </td>
+            <td class="px-3.5 py-4 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-xl bg-lilac-50 text-lilac-700 border border-lilac-200/70 font-bold">
+                {{ m.angkatan }}
+              </span>
+            </td>
+            <td class="px-3.5 py-4 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-cream-200 text-plum-700 font-semibold">
+                {{ m.semester }}
+              </span>
+            </td>
+            <td class="px-4 py-4">
+              {% if m.nama_dosen_pa %}
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-powder-50 text-powder-700 border border-powder-200 font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-powder-500 shrink-0"></span>
+                <span>{{ m.nama_dosen_pa }}</span>
+              </span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-peach-50 text-peach-700 border border-peach-200 font-semibold">
+                Belum Di-Plot
+              </span>
+              {% endif %}
+            </td>
+            <td class="px-3.5 py-4 text-center whitespace-nowrap font-semibold text-plum-700">
+              {{ m.total_konsultasi }}
+            </td>
+            <td class="px-5 py-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  data-id="{{ m.id }}"
+                  data-nim="{{ m.nim }}"
+                  data-nama="{{ m.nama_lengkap }}"
+                  data-angkatan="{{ m.angkatan }}"
+                  data-semester="{{ m.semester }}"
+                  data-pa-id="{{ m.dosen_pa_id or '' }}"
+                  onclick="openEditMhs(this)"
+                  class="btn-bouncy min-h-[36px] px-3.5 py-1.5 rounded-xl border border-lilac-200 bg-lilac-50 text-lilac-700 hover:bg-lilac-500 hover:text-white font-bold transition"
+                >
+                  Edit
+                </button>
+                <form action="{{ url_for('admin_mahasiswa_hapus', mhs_id=m.id) }}" method="POST" class="inline">
+                  <button
+                    type="button"
+                    data-nama="{{ m.nama_lengkap }}"
+                    onclick="mintaKonfirmasiHapus(this)"
+                    class="btn-bouncy min-h-[36px] px-3.5 py-1.5 rounded-xl bg-blush-50 text-blush-700 border border-blush-200/80 hover:bg-blush-500 hover:text-white font-bold transition"
+                  >
+                    Hapus
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Kartu Adaptif Mobile -->
+    <div class="md:hidden divide-y divide-cream-200">
+      {% for m in daftar_mhs %}
+      <div
+        class="item-mhs-mobile p-4 space-y-3"
+        data-angkatan="{{ m.angkatan }}"
+        data-pa="{{ m.dosen_pa_id if m.dosen_pa_id else 'belum' }}"
+        data-search="{{ (m.nim ~ ' ' ~ m.nama_lengkap ~ ' angkatan ' ~ m.angkatan ~ ' semester ' ~ m.semester ~ ' ' ~ (m.nama_dosen_pa or 'belum di-plot'))|lower }}"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blush-100 to-lilac-100 text-blush-700 font-display font-bold text-sm flex items-center justify-center shrink-0">
+              {{ (m.nama_lengkap or 'M')[0]|upper }}
+            </span>
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-plum-900 truncate">{{ m.nama_lengkap }}</p>
+              <p class="text-xs font-mono text-plum-500">{{ m.nim }}</p>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full bg-lilac-50 text-lilac-700 border border-lilac-200 text-[10px] font-bold">Angk {{ m.angkatan }}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-cream-200 text-plum-700 text-[10px] font-bold">Smt {{ m.semester }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          {% if m.nama_dosen_pa %}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-powder-50 text-powder-700 border border-powder-200 font-bold text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-powder-500"></span>
+            PA: {{ m.nama_dosen_pa }}
+          </span>
+          {% else %}
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-peach-50 text-peach-700 border border-peach-200 font-semibold text-[11px]">
+            Belum Di-Plot PA
+          </span>
+          {% endif %}
+          <span class="text-plum-500">{{ m.total_konsultasi }} sesi</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            data-id="{{ m.id }}"
+            data-nim="{{ m.nim }}"
+            data-nama="{{ m.nama_lengkap }}"
+            data-angkatan="{{ m.angkatan }}"
+            data-semester="{{ m.semester }}"
+            data-pa-id="{{ m.dosen_pa_id or '' }}"
+            onclick="openEditMhs(this)"
+            class="btn-bouncy min-h-[40px] rounded-xl border border-lilac-200 bg-lilac-50 text-lilac-700 hover:bg-lilac-500 hover:text-white text-xs font-bold transition"
+          >
+            Edit Akun
+          </button>
+          <form action="{{ url_for('admin_mahasiswa_hapus', mhs_id=m.id) }}" method="POST" class="w-full">
+            <button
+              type="button"
+              data-nama="{{ m.nama_lengkap }}"
+              onclick="mintaKonfirmasiHapus(this)"
+              class="btn-bouncy min-h-[40px] w-full rounded-xl bg-blush-50 text-blush-700 border border-blush-200/80 hover:bg-blush-500 hover:text-white text-xs font-bold transition"
+            >
+              Nonaktifkan
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="emptyCariMhs" class="hidden p-10 text-center">
+      <p class="font-display font-bold text-sm text-plum-900">Mahasiswa tidak ditemukan</p>
+      <p class="text-xs text-plum-500 mt-1">Coba kata kunci, angkatan, atau pilihan Dosen PA lainnya.</p>
+    </div>
+
+    {% else %}
+    <div class="p-12 text-center">
+      <h2 class="font-display font-bold text-lg text-plum-900">Belum Ada Akun Mahasiswa</h2>
+      <p class="text-xs text-plum-500 mt-1">Gunakan tombol Impor Massal atau Tambah Satuan di atas untuk mulai mendaftarkan mahasiswa.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL IMPOR MASSAL 2 TAHAP (EXCEL / WORD / PDF + OCR + PA)-->
+<!-- ========================================================= -->
+<div
+  id="modalImporMassal"
+  onclick="if (event.target === this) closeModal('modalImporMassal');"
+  class="fixed inset-0 z-50 bg-plum-900/45 backdrop-blur-[2px] hidden items-center justify-center p-3 sm:p-5"
+>
+  <div class="animate-pop-in bg-white rounded-3xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-cream-300 shadow-soft-lg overflow-hidden">
+    <!-- Header Modal -->
+    <div class="px-6 py-4 border-b border-cream-200 bg-gradient-to-r from-lilac-50 via-white to-powder-50 flex items-start justify-between gap-3 shrink-0">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="badgeStepImpor" class="px-2.5 py-0.5 rounded-full bg-lilac-100 text-lilac-700 text-[11px] font-bold">
+            Tahap 1 dari 2 &middot; Unggah Dokumen
+          </span>
+          <span class="text-[11px] text-plum-500 font-medium">Password awal otomatis = NIM masing-masing</span>
+        </div>
+        <h2 class="font-display font-bold text-lg sm:text-xl text-plum-900 mt-1">
+          Impor Massal Akun Mahasiswa &amp; Plotting Dosen PA
+        </h2>
+      </div>
+      <button type="button" onclick="closeModal('modalImporMassal')" class="w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 text-xl inline-flex items-center justify-center shrink-0">&times;</button>
+    </div>
+
+    <!-- Body Modal Scrollable -->
+    <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
+      <!-- TAHAP 1: UNGGAH FILE & PENGATURAN DEFAULT -->
+      <div id="stepImpor1" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-cream-100 border border-cream-300 p-4 text-xs">
+          <div class="text-plum-700 leading-relaxed">
+            <strong class="text-plum-900 block">Mendukung Excel (.xlsx), Word (.docx), dan PDF (.pdf + OCR Scan)</strong>
+            Mengenali kolom singkatan <code class="px-1 rounded bg-white">NIM/NPM</code>, <code class="px-1 rounded bg-white">Nama/Nm</code>, <code class="px-1 rounded bg-white">Sem/Smt</code>, <code class="px-1 rounded bg-white">Angk/Thn</code>, dan <code class="px-1 rounded bg-white">PA/DPA/Dosen PA/Wali</code> (pencocokan pintar tanpa gelar).
+          </div>
+          <a
+            href="{{ url_for('admin_mahasiswa_template_excel') }}"
+            class="btn-bouncy min-h-[38px] px-4 py-2 rounded-xl bg-mint-50 hover:bg-mint-600 text-mint-700 hover:text-white border border-mint-200 font-bold inline-flex items-center gap-1.5 shrink-0 transition"
+          >
+            <span>Download Template Excel</span>
+          </a>
+        </div>
+
+        <!-- Dropzone Upload -->
+        <label
+          id="dropzoneImpor"
+          for="inputFileImpor"
+          class="block cursor-pointer rounded-3xl border-2 border-dashed border-lilac-300 bg-lilac-50/40 hover:bg-lilac-50 hover:border-lilac-500 p-7 text-center transition"
+        >
+          <input type="file" id="inputFileImpor" accept=".xlsx,.docx,.pdf" class="sr-only" />
+          <div class="flex flex-col items-center gap-2">
+            <span class="w-12 h-12 rounded-2xl bg-white text-lilac-600 border border-lilac-200 flex items-center justify-center shadow-sm">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </span>
+            <p id="labelFileImpor" class="font-display font-bold text-sm text-plum-900">
+              Klik untuk memilih atau tarik file Excel, Word, atau PDF ke sini
+            </p>
+            <p class="text-xs text-plum-500">Maksimal 10 MB &middot; File hanya dibaca di memori (tidak disimpan di server)</p>
+          </div>
+        </label>
+
+        <!-- Pengaturan Fallback Angkatan, Semester & Dosen PA -->
+        <div class="grid sm:grid-cols-3 gap-4 bg-cream-50 rounded-2xl border border-cream-300 p-4 text-xs">
+          <div>
+            <label class="block font-bold text-plum-700 mb-1.5">Angkatan Bawaan</label>
+            <select id="impDefaultAngkatan" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-cream-300 bg-white text-plum-900">
+              <option value="auto" selected>Otomatis dari kode NIM</option>
+              {% for th in range(2026, 2018, -1) %}
+              <option value="{{ th }}">Angkatan {{ th }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-plum-700 mb-1.5">Semester Bawaan</label>
+            <select id="impDefaultSemester" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-cream-300 bg-white text-plum-900">
+              {% for s in range(1, 9) %}
+              <option value="{{ s }}" {{ 'selected' if s == 5 }}>Semester {{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-powder-700 mb-1.5">Dosen PA Bawaan (Opsional)</label>
+            <select id="impDefaultDosenPa" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-powder-200 bg-white text-plum-900">
+              <option value="">-- Sesuai File / Belum Di-Plot --</option>
+              {% for pa in daftar_pa %}
+              <option value="{{ pa.id }}">{{ pa.nama_lengkap }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sm:col-span-3">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" id="impTimpaDefault" class="w-4 h-4 rounded border-cream-300 text-blush-500" />
+              <span class="text-plum-700">
+                Timpa nilai Angkatan, Semester, &amp; Dosen PA (jika dipilih) dari file menggunakan pengaturan bawaan di atas.
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div id="alertImpor1" class="hidden rounded-2xl border p-3.5 text-xs font-medium"></div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('modalImporMassal')" class="btn-bouncy min-h-[44px] px-5 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200">
+            Batal
+          </button>
+          <button
+            type="button"
+            id="btnProsesPreview"
+            onclick="prosesPreviewDokumen()"
+            class="btn-bouncy min-h-[44px] px-6 py-2 rounded-2xl bg-gradient-to-r from-lilac-600 to-blush-500 text-white text-xs font-bold shadow-glow inline-flex items-center gap-2"
+          >
+            <span id="spinPreview" class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
+            <span id="txtBtnPreview">Baca Dokumen &amp; Lihat Pratinjau &rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAHAP 2: PRATINJAU, HIGHLIGHT DUPLIKAT DI ATAS & DROPDOWN DOSEN PA INLINE -->
+      <div id="stepImpor2" class="hidden space-y-4">
+        <div id="ringkasanPreviewBar" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
+
+        <!-- Banner Peringatan Mencolok Jika Ada Duplikat -->
+        <div id="bannerDuplikatAtas" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+          <div class="flex items-start gap-2.5">
+            <span class="px-2.5 py-1 rounded-xl bg-amber-500 text-white font-bold shrink-0">DUPLIKAT DI ATAS</span>
+            <p id="teksBannerDuplikat" class="text-amber-950 leading-relaxed font-medium"></p>
+          </div>
+          <div class="shrink-0">
+            <label class="block text-[10px] font-bold uppercase text-amber-800 mb-1">Tindakan untuk NIM Duplikat:</label>
+            <select id="selectAksiDuplikat" onchange="ubahAksiDuplikat()" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-amber-400 bg-white text-plum-900 font-bold text-xs">
+              <option value="perbarui" selected>Perbarui Data/PA &amp; Aktifkan Ulang</option>
+              <option value="lewati">Lewati (Jangan Ubah Akun Lama)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabel Pratinjau Dapat Diedit Langsung -->
+        <div class="rounded-2xl border border-cream-300 overflow-hidden">
+          <div class="max-h-[380px] overflow-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-plum-900 text-white sticky top-0 z-10 uppercase text-[10.5px]">
+                <tr>
+                  <th class="px-3 py-3 text-center w-10">
+                    <input type="checkbox" id="cbPilihSemua" onchange="togglePilihSemua(this.checked)" class="w-4 h-4 rounded" />
+                  </th>
+                  <th class="px-3 py-3 font-bold">Status &amp; Keterangan</th>
+                  <th class="px-3 py-3 font-bold">NIM</th>
+                  <th class="px-3 py-3 font-bold">Nama Lengkap</th>
+                  <th class="px-2.5 py-3 font-bold w-20 text-center">Angk</th>
+                  <th class="px-2.5 py-3 font-bold w-16 text-center">Sem</th>
+                  <th class="px-3 py-3 font-bold min-w-[200px]">Dosen PA</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPreviewImpor" class="divide-y divide-cream-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="alertImpor2" class="hidden rounded-2xl border p-3.5 text-xs font-medium"></div>
+
+        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-cream-200">
+          <button
+            type="button"
+            onclick="kembaliKeTahap1()"
+            class="btn-bouncy min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200"
+          >
+            &larr; Ganti File
+          </button>
+
+          <div class="flex items-center justify-end gap-3">
+            <span id="labelJumlahDipilih" class="text-xs font-bold text-plum-700">0 baris dipilih</span>
+            <button
+              type="button"
+              id="btnSimpanMassal"
+              onclick="simpanHasilImpor()"
+              class="btn-bouncy min-h-[44px] px-6 py-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 hover:from-blush-600 hover:to-blush-700 disabled:opacity-50 text-white text-xs font-bold shadow-glow inline-flex items-center gap-2"
+            >
+              <span id="spinSimpan" class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
+              <span id="txtBtnSimpan">Simpan ke Database MySQL</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Mahasiswa Satuan -->
+<div
+  id="modalTambahMhs"
+  onclick="if (event.target === this) closeModal('modalTambahMhs');"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div class="animate-pop-in bg-white rounded-3xl max-w-md w-full p-6 border border-cream-300 shadow-soft-lg">
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-cream-200">
+      <div>
+        <h2 class="font-display font-bold text-lg text-plum-900">Buat Akun Mahasiswa Baru</h2>
+        <p class="text-xs text-plum-500">Kosongkan kata sandi jika ingin otomatis memakai NIM.</p>
+      </div>
+      <button type="button" onclick="closeModal('modalTambahMhs')" class="w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 text-xl inline-flex items-center justify-center">&times;</button>
+    </div>
+    <form action="{{ url_for('admin_mahasiswa_tambah') }}" method="POST" class="space-y-4 text-sm">
+      <div>
+        <label class="block text-xs font-semibold text-plum-700 mb-1.5">NIM</label>
+        <input type="text" name="nim" required placeholder="Contoh: 0702242129" class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-plum-700 mb-1.5">Nama Lengkap</label>
+        <input type="text" name="nama_lengkap" required placeholder="Nama sesuai SIA" class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-plum-700 mb-1.5">Angkatan</label>
+          <input type="number" name="angkatan" min="2015" max="2035" value="2024" required class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-plum-700 mb-1.5">Semester</label>
+          <input type="number" name="semester" min="1" max="14" value="5" required class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-powder-700 mb-1.5">Dosen PA (Opsional)</label>
+        <select name="dosen_pa_id" class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-powder-200 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-powder-300">
+          <option value="">-- Belum Di-Plot --</option>
+          {% for pa in daftar_pa %}
+          <option value="{{ pa.id }}">{{ pa.nama_lengkap }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-plum-700 mb-1.5">Kata Sandi Awal (Opsional)</label>
+        <input type="text" name="password" placeholder="Kosongkan = otomatis sama dengan NIM" class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-300" />
+      </div>
+      <div class="flex justify-end gap-2.5 pt-3 border-t border-cream-200">
+        <button type="button" onclick="closeModal('modalTambahMhs')" class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200">Batal</button>
+        <button type="submit" class="btn-bouncy min-h-[42px] px-5 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-blush-600 text-white text-xs font-bold shadow-soft">Simpan Akun</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Mahasiswa -->
+<div
+  id="modalEditMhs"
+  onclick="if (event.target === this) closeModal('modalEditMhs');"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div class="animate-pop-in bg-white rounded-3xl max-w-md w-full p-6 border border-cream-300 shadow-soft-lg">
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-cream-200">
+      <div>
+        <h2 class="font-display font-bold text-lg text-plum-900">Edit Data Mahasiswa</h2>
+        <p class="text-xs text-lilac-700 font-mono font-semibold mt-0.5">NIM: <span id="editMhsNim"></span></p>
+      </div>
+      <button type="button" onclick="closeModal('modalEditMhs')" class="w-9 h-9 rounded-xl text-plum-500 hover:text-blush-600 hover:bg-blush-50 text-xl inline-flex items-center justify-center">&times;</button>
+    </div>
+    <form id="formEditMhs" method="POST" class="space-y-4 text-sm">
+      <div>
+        <label class="block text-xs font-semibold text-plum-700 mb-1.5">Nama Lengkap</label>
+        <input type="text" name="nama_lengkap" id="editMhsNama" required class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-plum-700 mb-1.5">Angkatan</label>
+          <input type="number" name="angkatan" id="editMhsAngkatan" min="2015" max="2035" required class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-plum-700 mb-1.5">Semester</label>
+          <input type="number" name="semester" id="editMhsSemester" min="1" max="14" required class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-powder-700 mb-1.5">Dosen PA</label>
+        <select name="dosen_pa_id" id="editMhsPa" class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-powder-200 bg-cream-50 text-plum-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-powder-300">
+          <option value="">-- Belum Di-Plot --</option>
+          {% for pa in daftar_pa %}
+          <option value="{{ pa.id }}">{{ pa.nama_lengkap }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-plum-700 mb-1.5">Ganti Kata Sandi (Opsional)</label>
+        <input type="text" name="password_baru" placeholder="Kosongkan jika sandi tetap sama" class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-plum-900 placeholder:text-plum-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac-300" />
+      </div>
+      <div class="flex justify-end gap-2.5 pt-3 border-t border-cream-200">
+        <button type="button" onclick="closeModal('modalEditMhs')" class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200">Batal</button>
+        <button type="submit" class="btn-bouncy min-h-[42px] px-5 py-2 rounded-2xl bg-gradient-to-r from-lilac-500 to-lilac-600 text-white text-xs font-bold shadow-soft">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Nonaktifkan Akun -->
+<div
+  id="modalHapusMhs"
+  onclick="if (event.target === this) closeModal('modalHapusMhs');"
+  class="fixed inset-0 z-50 bg-plum-900/35 backdrop-blur-[2px] hidden items-center justify-center p-4"
+>
+  <div class="animate-pop-in bg-white rounded-3xl max-w-sm w-full p-6 border border-cream-300 shadow-soft-lg text-center">
+    <h3 class="font-display font-bold text-lg text-plum-900">Nonaktifkan Akun Ini?</h3>
+    <p class="text-xs text-plum-500 mt-1.5 leading-relaxed">
+      Akun milik <strong id="hapusMhsNama" class="text-plum-900"></strong> tidak akan bisa digunakan untuk login lagi.
+    </p>
+    <div class="grid grid-cols-2 gap-2.5 mt-5">
+      <button type="button" onclick="closeModal('modalHapusMhs')" class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl border border-cream-300 text-plum-700 text-xs font-semibold hover:bg-cream-200">Batal</button>
+      <button type="button" onclick="lanjutHapusMhs()" class="btn-bouncy min-h-[42px] px-4 py-2 rounded-2xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-bold shadow-soft">Ya, Nonaktifkan</button>
+    </div>
+  </div>
+</div>
+
+<script id="daftarPaJson" type="application/json">{{ daftar_pa|tojson }}</script>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  const API_PREVIEW_URL = "{{ url_for('api_admin_mahasiswa_import_preview') }}";
+  const API_SIMPAN_URL = "{{ url_for('api_admin_mahasiswa_import_simpan') }}";
+  let DAFTAR_PA = JSON.parse(document.getElementById("daftarPaJson")?.textContent || "[]");
+
+  let pendingDeleteForm = null;
+  let previewRowsData = [];
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add("hidden");
+    el.classList.remove("flex");
+  }
+
+  function bukaModalImpor() {
+    kembaliKeTahap1();
+    openModal("modalImporMassal");
+  }
+
+  function kembaliKeTahap1() {
+    document.getElementById("stepImpor1").classList.remove("hidden");
+    document.getElementById("stepImpor2").classList.add("hidden");
+    document.getElementById("badgeStepImpor").textContent = "Tahap 1 dari 2 · Unggah Dokumen";
+    document.getElementById("alertImpor1").classList.add("hidden");
+    document.getElementById("alertImpor2").classList.add("hidden");
+  }
+
+  function openEditMhs(btn) {
+    const id = btn.dataset.id;
+    document.getElementById("editMhsNim").textContent = btn.dataset.nim;
+    document.getElementById("editMhsNama").value = btn.dataset.nama;
+    document.getElementById("editMhsAngkatan").value = btn.dataset.angkatan || "2024";
+    document.getElementById("editMhsSemester").value = btn.dataset.semester;
+    document.getElementById("editMhsPa").value = btn.dataset.paId || "";
+    document.getElementById("formEditMhs").action = "/admin/mahasiswa/edit/" + id;
+    openModal("modalEditMhs");
+  }
+
+  function mintaKonfirmasiHapus(btn) {
+    pendingDeleteForm = btn.closest("form");
+    document.getElementById("hapusMhsNama").textContent = btn.dataset.nama || "mahasiswa ini";
+    openModal("modalHapusMhs");
+  }
+
+  function lanjutHapusMhs() {
+    if (pendingDeleteForm) pendingDeleteForm.submit();
+  }
+
+  function filterMahasiswa() {
+    const q = (document.getElementById("cariMhs")?.value || "").trim().toLowerCase();
+    const angk = document.getElementById("filterAngkatan")?.value || "";
+    const pa = document.getElementById("filterDosenPa")?.value || "";
+    const rows = document.querySelectorAll(".item-mhs");
+    const cards = document.querySelectorAll(".item-mhs-mobile");
+    let visibleCount = 0;
+
+    rows.forEach((el) => {
+      const okTeks = !q || el.dataset.search.includes(q);
+      const okAngk = !angk || el.dataset.angkatan === angk;
+      const okPa = !pa || el.dataset.pa === pa;
+      const match = okTeks && okAngk && okPa;
+      el.classList.toggle("hidden", !match);
+      if (match) visibleCount++;
+    });
+
+    cards.forEach((el) => {
+      const okTeks = !q || el.dataset.search.includes(q);
+      const okAngk = !angk || el.dataset.angkatan === angk;
+      const okPa = !pa || el.dataset.pa === pa;
+      el.classList.toggle("hidden", !(okTeks && okAngk && okPa));
+    });
+
+    const emptyEl = document.getElementById("emptyCariMhs");
+    if (emptyEl) emptyEl.classList.toggle("hidden", visibleCount > 0 || rows.length === 0);
+
+    const counter = document.getElementById("counterMhs");
+    if (counter) counter.textContent = q || angk || pa ? `Cocok: ${visibleCount} akun` : `Total: ${rows.length} akun`;
+  }
+
+  // Dropzone File Impor
+  const inpFileImpor = document.getElementById("inputFileImpor");
+  const dropzoneImpor = document.getElementById("dropzoneImpor");
+  const labelFileImpor = document.getElementById("labelFileImpor");
+
+  function updateNamaFileImpor() {
+    if (inpFileImpor.files && inpFileImpor.files.length > 0) {
+      labelFileImpor.textContent = inpFileImpor.files[0].name;
+      dropzoneImpor.classList.add("border-lilac-500", "bg-lilac-50");
+    }
+  }
+  inpFileImpor.addEventListener("change", updateNamaFileImpor);
+  ["dragenter", "dragover"].forEach((ev) => {
+    dropzoneImpor.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzoneImpor.classList.add("border-blush-500", "bg-blush-50/60");
+    });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    dropzoneImpor.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzoneImpor.classList.remove("border-blush-500", "bg-blush-50/60");
+    });
+  });
+  dropzoneImpor.addEventListener("drop", (e) => {
+    if (e.dataTransfer?.files?.length) {
+      inpFileImpor.files = e.dataTransfer.files;
+      updateNamaFileImpor();
+    }
+  });
+
+  // TAHAP 1 -> PROSES PREVIEW
+  async function prosesPreviewDokumen() {
+    const alert1 = document.getElementById("alertImpor1");
+    const btn = document.getElementById("btnProsesPreview");
+    const spin = document.getElementById("spinPreview");
+    const txt = document.getElementById("txtBtnPreview");
+
+    if (!inpFileImpor.files || inpFileImpor.files.length === 0) {
+      alert1.className = "rounded-2xl border p-3.5 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800";
+      alert1.textContent = "Pilih file Excel (.xlsx), Word (.docx), atau PDF (.pdf) terlebih dahulu.";
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("file_dokumen", inpFileImpor.files[0]);
+    fd.append("default_angkatan", document.getElementById("impDefaultAngkatan").value);
+    fd.append("default_semester", document.getElementById("impDefaultSemester").value);
+    fd.append("default_dosen_pa_id", document.getElementById("impDefaultDosenPa").value);
+    fd.append("timpa_default", document.getElementById("impTimpaDefault").checked ? "1" : "0");
+
+    btn.disabled = true;
+    spin.classList.remove("hidden");
+    txt.textContent = "Membaca dokumen & mencocokkan Dosen PA...";
+    alert1.className = "rounded-2xl border p-3.5 text-xs font-medium bg-lilac-50 border-lilac-200 text-lilac-700";
+    alert1.textContent = "Sedang mengekstrak daftar mahasiswa, mencocokkan nama Dosen PA tanpa gelar, dan mengecek duplikat...";
+
+    try {
+      const resp = await fetch(API_PREVIEW_URL, { method: "POST", body: fd });
+      const res = await resp.json();
+
+      if (!resp.ok || !res.sukses) {
+        alert1.className = "rounded-2xl border p-3.5 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800";
+        alert1.textContent = res.pesan || "Gagal membaca dokumen.";
+        return;
+      }
+
+      if (res.daftar_pa) DAFTAR_PA = res.daftar_pa;
+      previewRowsData = res.rows || [];
+      renderTahap2(res);
+    } catch (err) {
+      alert1.className = "rounded-2xl border p-3.5 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800";
+      alert1.textContent = "Terjadi gangguan jaringan saat membaca dokumen.";
+    } finally {
+      btn.disabled = false;
+      spin.classList.add("hidden");
+      txt.textContent = "Baca Dokumen & Lihat Pratinjau →";
+    }
+  }
+
+  function bangunOpsiPa(selectedId) {
+    let html = `<option value="">-- Belum Di-Plot --</option>`;
+    for (const pa of DAFTAR_PA) {
+      const sel = selectedId && String(pa.id) === String(selectedId) ? "selected" : "";
+      html += `<option value="${pa.id}" ${sel}>${escHtml(pa.nama_lengkap)}</option>`;
+    }
+    return html;
+  }
+
+  function renderTahap2(res) {
+    document.getElementById("stepImpor1").classList.add("hidden");
+    document.getElementById("stepImpor2").classList.remove("hidden");
+    document.getElementById("badgeStepImpor").textContent = `Tahap 2 dari 2 · Pratinjau (${res.metode})`;
+
+    const r = res.ringkasan;
+    document.getElementById("ringkasanPreviewBar").innerHTML = `
+      <div class="rounded-2xl border border-cream-300 bg-cream-50 p-3">
+        <span class="text-plum-500 font-bold uppercase text-[10px]">Total Terbaca</span>
+        <p class="font-display text-xl font-bold text-plum-900 mt-0.5">${res.total_baris}</p>
+      </div>
+      <div class="rounded-2xl border border-mint-200 bg-mint-50/70 p-3">
+        <span class="text-mint-700 font-bold uppercase text-[10px]">Siap Ditambah</span>
+        <p class="font-display text-xl font-bold text-mint-700 mt-0.5">${r.baru}</p>
+      </div>
+      <div class="rounded-2xl border-2 ${r.duplikat_total > 0 ? "border-amber-400 bg-amber-50" : "border-cream-300 bg-cream-50"} p-3">
+        <span class="${r.duplikat_total > 0 ? "text-amber-800" : "text-plum-500"} font-bold uppercase text-[10px]">NIM Duplikat (Atas)</span>
+        <p class="font-display text-xl font-bold ${r.duplikat_total > 0 ? "text-amber-700" : "text-plum-700"} mt-0.5">${r.duplikat_total}</p>
+      </div>
+      <div class="rounded-2xl border border-powder-200 bg-powder-50/70 p-3">
+        <span class="text-powder-700 font-bold uppercase text-[10px]">PA Terpetakan</span>
+        <p class="font-display text-xl font-bold text-powder-700 mt-0.5">${r.pa_terdeteksi || 0}</p>
+      </div>
+      <div class="rounded-2xl border ${r.tidak_valid > 0 ? "border-blush-300 bg-blush-50" : "border-cream-300 bg-cream-50"} p-3">
+        <span class="${r.tidak_valid > 0 ? "text-blush-700" : "text-plum-500"} font-bold uppercase text-[10px]">Perlu Diperiksa</span>
+        <p class="font-display text-xl font-bold ${r.tidak_valid > 0 ? "text-blush-700" : "text-plum-700"} mt-0.5">${r.tidak_valid}</p>
+      </div>
+    `;
+
+    const bannerDup = document.getElementById("bannerDuplikatAtas");
+    if (r.duplikat_total > 0) {
+      bannerDup.classList.remove("hidden");
+      document.getElementById("teksBannerDuplikat").textContent =
+        `Ditemukan ${r.duplikat_aktif} NIM sudah aktif dan ${r.duplikat_terhapus} NIM pernah dihapus. Seluruh baris duplikat diprioritaskan di urutan paling atas dengan sorotan kuning/oranye agar mudah Anda tinjau.`;
+    } else {
+      bannerDup.classList.add("hidden");
+    }
+
+    const tbody = document.getElementById("tbodyPreviewImpor");
+    tbody.innerHTML = previewRowsData
+      .map((row, idx) => {
+        const isDupAktif = row.status === "duplikat_aktif";
+        const isDupHapus = row.status === "duplikat_terhapus";
+        const isInvalid = row.status === "tidak_valid";
+        const checked = !isInvalid;
+
+        let rowClass = "bg-white hover:bg-cream-50";
+        let badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 font-bold text-[10px]">BARU</span>';
+
+        if (isDupAktif) {
+          rowClass = "bg-amber-50/90 hover:bg-amber-100/80 border-l-4 border-l-amber-500";
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold text-[10px]">DUPLIKAT AKTIF</span>';
+        } else if (isDupHapus) {
+          rowClass = "bg-orange-50/90 hover:bg-orange-100/80 border-l-4 border-l-orange-500";
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-orange-600 text-white font-bold text-[10px]">TERHAPUS (RESTORE)</span>';
+        } else if (isInvalid) {
+          rowClass = "bg-blush-50/90 border-l-4 border-l-blush-500";
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-blush-600 text-white font-bold text-[10px]">PERLU CEK</span>';
+        }
+
+        let paHint = "";
+        if (row.dosen_pa_status === "tidak_cocok" && row.dosen_pa_raw) {
+          paHint = `<p class="text-[10px] text-amber-800 font-semibold mt-1">Di file: "${escHtml(row.dosen_pa_raw)}" (belum cocok)</p>`;
+        } else if (row.dosen_pa_status === "cocok" && row.dosen_pa_raw) {
+          paHint = `<p class="text-[10px] text-powder-700 mt-1">Cocok otomatis dari file</p>`;
+        } else if (row.dosen_pa_status === "pertahankan") {
+          paHint = `<p class="text-[10px] text-plum-500 mt-1">Mempertahankan PA lama</p>`;
+        }
+
+        return `
+          <tr class="${rowClass}" data-idx="${idx}" data-status="${row.status}">
+            <td class="px-3 py-2.5 text-center">
+              <input type="checkbox" class="cb-row-impor w-4 h-4 rounded" data-idx="${idx}" data-status="${row.status}" ${checked ? "checked" : ""} onchange="hitungDipilih()" />
+            </td>
+            <td class="px-3 py-2.5 min-w-[185px]">
+              ${badgeHtml}
+              <p class="text-[10.5px] ${isDupAktif || isDupHapus ? "text-amber-950 font-semibold" : "text-plum-500"} mt-1 leading-snug">${escHtml(row.catatan)}</p>
+            </td>
+            <td class="px-2.5 py-2.5">
+              <input type="text" value="${escHtml(row.nim)}" onchange="editRow(${idx}, 'nim', this.value)"
+                class="w-28 px-2 py-1.5 rounded-lg border border-cream-300 bg-white font-mono text-xs font-bold text-plum-900" />
+            </td>
+            <td class="px-2.5 py-2.5">
+              <input type="text" value="${escHtml(row.nama_lengkap)}" onchange="editRow(${idx}, 'nama_lengkap', this.value)"
+                class="w-full min-w-[160px] px-2 py-1.5 rounded-lg border border-cream-300 bg-white text-xs font-semibold text-plum-900" />
+            </td>
+            <td class="px-2 py-2.5 text-center">
+              <input type="number" min="2015" max="2035" value="${escHtml(row.angkatan)}" onchange="editRow(${idx}, 'angkatan', this.value)"
+                class="w-[70px] px-1.5 py-1.5 rounded-lg border border-cream-300 bg-white text-xs text-center font-bold text-plum-900" />
+            </td>
+            <td class="px-2 py-2.5 text-center">
+              <input type="number" min="1" max="14" value="${escHtml(row.semester)}" onchange="editRow(${idx}, 'semester', this.value)"
+                class="w-14 px-1.5 py-1.5 rounded-lg border border-cream-300 bg-white text-xs text-center font-bold text-plum-900" />
+            </td>
+            <td class="px-2.5 py-2.5">
+              <select onchange="editRow(${idx}, 'dosen_pa_id', this.value ? Number(this.value) : null)"
+                class="w-full min-w-[180px] px-2 py-1.5 rounded-lg border ${row.dosen_pa_status === "tidak_cocok" ? "border-amber-400 bg-amber-50/40" : "border-powder-200 bg-white"} text-xs font-semibold text-plum-900">
+                ${bangunOpsiPa(row.dosen_pa_id)}
+              </select>
+              ${paHint}
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    document.getElementById("cbPilihSemua").checked = true;
+    hitungDipilih();
+  }
+
+  function editRow(idx, field, val) {
+    if (previewRowsData[idx]) {
+      previewRowsData[idx][field] = val;
+      if (field === "nim" && !previewRowsData[idx].password) {
+        previewRowsData[idx].password = val;
+      }
+    }
+  }
+
+  function ubahAksiDuplikat() {
+    const aksi = document.getElementById("selectAksiDuplikat").value;
+    document.querySelectorAll(".cb-row-impor").forEach((cb) => {
+      if (cb.dataset.status === "duplikat_aktif" || cb.dataset.status === "duplikat_terhapus") {
+        cb.checked = aksi === "perbarui";
+      }
+    });
+    hitungDipilih();
+  }
+
+  function togglePilihSemua(state) {
+    document.querySelectorAll(".cb-row-impor").forEach((cb) => {
+      if (cb.dataset.status !== "tidak_valid") cb.checked = state;
+    });
+    hitungDipilih();
+  }
+
+  function hitungDipilih() {
+    const checked = document.querySelectorAll(".cb-row-impor:checked").length;
+    document.getElementById("labelJumlahDipilih").textContent = `${checked} baris dipilih`;
+    document.getElementById("btnSimpanMassal").disabled = checked === 0;
+  }
+
+  // TAHAP 2 -> SIMPAN MASSAL KE MYSQL
+  async function simpanHasilImpor() {
+    const dipilih = [];
+    document.querySelectorAll(".cb-row-impor:checked").forEach((cb) => {
+      const idx = Number(cb.dataset.idx);
+      if (previewRowsData[idx]) dipilih.push(previewRowsData[idx]);
+    });
+
+    if (dipilih.length === 0) return;
+
+    const aksiDuplikat = document.getElementById("selectAksiDuplikat")?.value || "perbarui";
+    const btn = document.getElementById("btnSimpanMassal");
+    const spin = document.getElementById("spinSimpan");
+    const txt = document.getElementById("txtBtnSimpan");
+    const alert2 = document.getElementById("alertImpor2");
+
+    btn.disabled = true;
+    spin.classList.remove("hidden");
+    txt.textContent = "Menyimpan ke MySQL...";
+
+    try {
+      const resp = await fetch(API_SIMPAN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows: dipilih, aksi_duplikat: aksiDuplikat }),
+      });
+      const res = await resp.json();
+
+      if (!resp.ok || !res.sukses) {
+        alert2.className = "rounded-2xl border p-3.5 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800";
+        alert2.textContent = res.pesan || "Gagal menyimpan data impor.";
+        btn.disabled = false;
+        spin.classList.add("hidden");
+        txt.textContent = "Simpan ke Database MySQL";
+        return;
+      }
+
+      window.location.reload();
+    } catch (err) {
+      alert2.className = "rounded-2xl border p-3.5 text-xs font-medium bg-blush-50 border-blush-300 text-blush-800";
+      alert2.textContent = "Gangguan koneksi saat menyimpan ke server.";
+      btn.disabled = false;
+      spin.classList.add("hidden");
+      txt.textContent = "Simpan ke Database MySQL";
+    }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeModal("modalImporMassal");
+      closeModal("modalTambahMhs");
+      closeModal("modalEditMhs");
+      closeModal("modalHapusMhs");
+    }
+  });
+</script>
+{% endblock %}

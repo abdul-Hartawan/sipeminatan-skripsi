@@ -1,0 +1,208 @@
+{% extends "dosen_pa/base_pa.html" %}
+{% block pa_title %}Mahasiswa Bimbingan{% endblock %}
+{% block pa_topbar_title %}Daftar Mahasiswa Bimbingan{% endblock %}
+
+{% block pa_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="animate-fade-up flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-powder-700">
+        <span class="w-1.5 h-1.5 rounded-full bg-powder-500"></span>
+        Pendampingan Akademik
+      </span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-plum-900 mt-1">
+        Mahasiswa Bimbingan Saya
+      </h1>
+      <p class="text-sm text-plum-700 mt-1">
+        Pilih mahasiswa untuk meninjau Transkrip Nilai, ringkasan percakapan AI, serta memberikan keputusan &amp; feedback bimbingan.
+      </p>
+    </div>
+    <span id="counterBimbingan" class="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-2xl bg-white border border-powder-200 text-xs font-bold text-powder-700 shadow-sm shrink-0">
+      <span class="w-2 h-2 rounded-full bg-powder-500"></span>
+      <span>{{ daftar|length }} Mahasiswa</span>
+    </span>
+  </div>
+
+  <!-- Toolbar Filter & Pencarian -->
+  <section class="animate-fade-up stagger-1 bg-white rounded-3xl border border-cream-300 p-4 sm:p-5 shadow-soft space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+      <div class="md:col-span-5 relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-plum-500 pointer-events-none">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="cariBimbingan"
+          oninput="filterKartuBimbingan()"
+          placeholder="Cari NIM, nama mahasiswa, atau peminatan..."
+          class="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-2xl border border-cream-300 bg-cream-50 text-sm text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300 focus:outline-none transition"
+        />
+      </div>
+
+      <div class="md:col-span-3">
+        <select id="filterStatusBimb" onchange="filterKartuBimbingan()" class="w-full min-h-[44px] px-3.5 py-2 rounded-2xl border border-cream-300 bg-cream-50 font-semibold text-plum-900 focus:bg-white focus:ring-2 focus:ring-powder-300">
+          <option value="">Semua Status Bimbingan</option>
+          <option value="mendesak" {{ 'selected' if initial_mendesak }}>Kasus Mendesak (Belum Final)</option>
+          <option value="menunggu_review" {{ 'selected' if initial_status == 'menunggu_review' }}>Menunggu Review PA</option>
+          <option value="dijadwalkan" {{ 'selected' if initial_status == 'dijadwalkan' }}>Dijadwalkan Tatap Muka</option>
+          <option value="perlu_perbaikan" {{ 'selected' if initial_status == 'perlu_perbaikan' }}>Perlu Perbaikan Nilai</option>
+          <option value="disetujui" {{ 'selected' if initial_status == 'disetujui' }}>Disetujui / Final</option>
+          <option value="belum_konsultasi" {{ 'selected' if initial_status == 'belum_konsultasi' }}>Belum Konsultasi</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <select id="filterAngkBimb" onchange="filterKartuBimbingan()" class="w-full min-h-[44px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 font-semibold text-plum-900">
+          <option value="">Semua Angkatan</option>
+          {% for a in angkatan_list %}
+          <option value="{{ a }}">Angkatan {{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <select id="filterSmtBimb" onchange="filterKartuBimbingan()" class="w-full min-h-[44px] px-3 py-2 rounded-2xl border border-cream-300 bg-cream-50 font-semibold text-plum-900">
+          <option value="">Semua Smt</option>
+          {% for s in range(1, 9) %}
+          <option value="{{ s }}">Semester {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grid Kartu Mahasiswa Bimbingan (1 -> 2 -> 3 Kolom) -->
+  {% if daftar %}
+  <div id="gridBimbingan" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    {% for m in daftar %}
+    <article
+      class="kartu-bimb animate-fade-up card-hover bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-sm flex flex-col justify-between"
+      style="animation-delay: {{ [loop.index0 * 40, 280]|min }}ms"
+      data-status="{{ m.status_triage }}"
+      data-mendesak="{{ '1' if m.is_mendesak else '0' }}"
+      data-angkatan="{{ m.angkatan }}"
+      data-semester="{{ m.semester }}"
+      data-search="{{ (m.nim ~ ' ' ~ m.nama_lengkap ~ ' ' ~ m.hasil_keputusan ~ ' ' ~ m.peminatan_disetujui)|lower }}"
+    >
+      <!-- Garis Aksen Status Atas -->
+      <div class="h-1.5 w-full {{ 'bg-gradient-to-r from-mint-500 to-mint-600' if m.status_triage == 'disetujui' else ('bg-gradient-to-r from-powder-400 to-powder-600' if m.status_triage == 'dijadwalkan' else ('bg-gradient-to-r from-blush-500 to-blush-600' if m.status_triage == 'perlu_perbaikan' or m.is_mendesak else ('bg-gradient-to-r from-peach-400 to-peach-500' if m.status_triage == 'menunggu_review' else 'bg-gradient-to-r from-lilac-400 to-lilac-500'))) }}"></div>
+
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div class="space-y-3.5">
+          <!-- Profil Mahasiswa -->
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-powder-100 via-lilac-100 to-blush-100 border border-powder-200/80 text-powder-700 font-display font-bold text-base flex items-center justify-center shrink-0">
+                {{ (m.nama_lengkap or 'M')[0]|upper }}
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-display font-bold text-base text-plum-900 truncate" title="{{ m.nama_lengkap }}">{{ m.nama_lengkap }}</h2>
+                <p class="text-[11px] font-mono text-plum-500">{{ m.nim }} &middot; Angk {{ m.angkatan }} &middot; Smt {{ m.semester }}</p>
+              </div>
+            </div>
+
+            {% if m.ipk is not none %}
+            <div class="px-2.5 py-1 rounded-xl text-center shrink-0 {{ 'bg-blush-50 text-blush-700 border border-blush-200' if m.ipk < 2.75 else 'bg-plum-900 text-white' }}">
+              <span class="block text-[9px] uppercase font-bold opacity-80">IPK</span>
+              <span class="font-display text-xs font-bold">{{ "%.2f"|format(m.ipk) }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Status Badge + Indikator Mendesak / Chat -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold border {{ m.status_badge }}">
+              <span class="w-1.5 h-1.5 rounded-full {{ m.status_dot }}"></span>
+              {{ m.status_label }}
+            </span>
+            {% if m.is_mendesak %}
+            <span class="px-2 py-1 rounded-full bg-blush-500 text-white font-bold">Mendesak</span>
+            {% endif %}
+            {% if m.jumlah_pesan > 0 %}
+            <span class="px-2 py-1 rounded-full bg-lilac-50 text-lilac-700 border border-lilac-200 font-bold">{{ m.jumlah_pesan }} chat AI</span>
+            {% endif %}
+          </div>
+
+          <!-- Sorotan Hasil Sistem / Peminatan Final -->
+          <div class="rounded-2xl p-3.5 border border-cream-300/90 bg-cream-50/70 space-y-1.5 text-xs">
+            {% if m.punya_sesi %}
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-plum-500">
+              {{ 'Peminatan Final Disetujui PA' if m.status_triage == 'disetujui' else 'Hasil Sistem Pakar Terbaru' }}
+            </p>
+            <p class="font-display font-bold text-sm text-plum-900 leading-snug">
+              {{ m.peminatan_tampil }}
+            </p>
+            {% if m.feedback_pa %}
+            <p class="text-[11px] text-plum-600 line-clamp-2 pt-1 border-t border-cream-200">
+              <strong>Feedback PA:</strong> {{ m.feedback_pa }}
+            </p>
+            {% endif %}
+            {% else %}
+            <p class="font-semibold text-lilac-700">Mahasiswa belum pernah mengisi formulir konsultasi Transkrip Nilai di SIPEMINATAN.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Footer Kartu -->
+        <div class="pt-3 border-t border-cream-200 flex items-center justify-between gap-2 text-[11px]">
+          <span class="text-plum-500">
+            {% if m.tgl_konsultasi %}{{ m.tgl_konsultasi.strftime('%d %b %Y') }} ({{ m.total_sesi }} sesi){% else %}Belum ada sesi{% endif %}
+          </span>
+          <a
+            href="{{ url_for('dosen_pa_detail', mhs_id=m.mahasiswa_id) }}"
+            class="btn-bouncy min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-powder-50 hover:bg-powder-500 text-powder-700 hover:text-white border border-powder-200 font-bold transition"
+          >
+            <span>{{ 'Validasi & Detail' if m.punya_sesi else 'Lihat Profil' }}</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div id="emptyFilterBimb" class="hidden bg-white rounded-3xl border border-cream-300 p-10 text-center">
+    <p class="font-display font-bold text-base text-plum-900">Tidak Ada Mahasiswa yang Cocok</p>
+    <p class="text-xs text-plum-500 mt-1">Coba ubah filter status, angkatan, atau kata kunci pencarian.</p>
+  </div>
+  {% else %}
+  <div class="bg-white rounded-3xl border border-cream-300 p-12 text-center">
+    <p class="font-display font-bold text-lg text-plum-900">Belum Ada Mahasiswa Bimbingan</p>
+    <p class="text-xs text-plum-500 mt-1">Admin Prodi belum mem-plotting mahasiswa ke akun Dosen PA Anda.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block pa_scripts %}
+<script>
+  function filterKartuBimbingan() {
+    const q = (document.getElementById("cariBimbingan")?.value || "").trim().toLowerCase();
+    const st = document.getElementById("filterStatusBimb")?.value || "";
+    const angk = document.getElementById("filterAngkBimb")?.value || "";
+    const smt = document.getElementById("filterSmtBimb")?.value || "";
+
+    let visible = 0;
+    document.querySelectorAll(".kartu-bimb").forEach((card) => {
+      const okQ = !q || card.dataset.search.includes(q);
+      const okSt = !st || (st === "mendesak" ? card.dataset.mendesak === "1" : card.dataset.status === st);
+      const okAngk = !angk || card.dataset.angkatan === angk;
+      const okSmt = !smt || card.dataset.semester === smt;
+      const show = okQ && okSt && okAngk && okSmt;
+      card.classList.toggle("hidden", !show);
+      if (show) visible++;
+    });
+
+    const emptyEl = document.getElementById("emptyFilterBimb");
+    if (emptyEl) emptyEl.classList.toggle("hidden", visible > 0);
+    const cnt = document.getElementById("counterBimbingan");
+    if (cnt) cnt.innerHTML = `<span class="w-2 h-2 rounded-full bg-powder-500"></span><span>${visible} Mahasiswa</span>`;
+  }
+
+  filterKartuBimbingan();
+</script>
+{% endblock %}
