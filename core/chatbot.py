@@ -14,14 +14,14 @@ load_dotenv()
 
 
 def _daftar_model_kandidat():
-    """Mengembalikan urutan model Gemini untuk auto-fallback bila server sedang padat (503/429)."""
-    model_utama = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    """Mengembalikan urutan model Gemini aktif untuk auto-fallback bila server sedang padat (503/429)."""
+    model_utama = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite").strip()
     kandidat = [
         model_utama,
+        "gemini-2.5-flash-lite",
         "gemini-2.5-flash",
         "gemini-flash-lite-latest",
-        "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
+        "gemini-flash-latest",
     ]
     unik = []
     for m in kandidat:
@@ -32,10 +32,10 @@ def _daftar_model_kandidat():
 
 def cek_status_gemini():
     if genai is None or types is None:
-        return False, "Pustaka google-genai belum terpasang di virtual environment."
+        return False, "Pustaka google-genai belum terpasang di server."
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return False, "GEMINI_API_KEY belum diatur pada berkas .env."
+        return False, "GEMINI_API_KEY belum diatur pada Environment Variables."
     return True, "Siap"
 
 
@@ -151,7 +151,7 @@ PROFIL AKADEMIK MAHASISWA (TERANONIMISASI):
 
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     client = genai.Client(api_key=api_key)
-    err_terakhir = ""
+    err_detail = []
 
     for model_name in _daftar_model_kandidat():
         try:
@@ -169,19 +169,21 @@ PROFIL AKADEMIK MAHASISWA (TERANONIMISASI):
                 teks_bersih = normalkan_istilah_teks(teks)
                 return {"sukses": True, "balasan": teks_bersih, "model": model_name}
         except Exception as e:
-            err_terakhir = str(e)
-            if "API_KEY_INVALID" in err_terakhir or "401" in err_terakhir or "403" in err_terakhir:
+            err_str = str(e)
+            err_detail.append(f"{model_name}: {err_str[:90]}")
+            if "API_KEY_INVALID" in err_str or "401" in err_str or "403" in err_str:
                 return {
                     "sukses": False,
-                    "pesan": "API Key Gemini tidak valid. Periksa kembali GEMINI_API_KEY pada berkas .env.",
+                    "pesan": "API Key Gemini tidak valid atau ditolak. Periksa kembali GEMINI_API_KEY di Environment Variables Vercel.",
                 }
             continue
 
-    if "503" in err_terakhir or "UNAVAILABLE" in err_terakhir:
+    gabung_err = " | ".join(err_detail)
+    if "429" in gabung_err or "RESOURCE_EXHAUSTED" in gabung_err:
+        pesan_err = "Kuota permintaan gratis Gemini API sementara penuh. Tunggu 1 menit lalu coba lagi."
+    elif "503" in gabung_err or "UNAVAILABLE" in gabung_err:
         pesan_err = "Server Gemini API sedang padat sementara pada semua model cadangan. Coba kirim ulang beberapa detik lagi."
-    elif "429" in err_terakhir or "RESOURCE_EXHAUSTED" in err_terakhir:
-        pesan_err = "Kuota permintaan gratis Gemini API sementara penuh. Tunggu sebentar lalu coba lagi."
     else:
-        pesan_err = f"Asisten AI gagal merespons ({err_terakhir[:120]})."
+        pesan_err = f"Asisten AI gagal merespons ({gabung_err[:240]})."
 
     return {"sukses": False, "pesan": pesan_err}
