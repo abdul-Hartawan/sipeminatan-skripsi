@@ -1,4 +1,5 @@
 import os
+import re
 from dotenv import load_dotenv
 
 try:
@@ -12,22 +13,90 @@ from core.terminology import normalkan_istilah_teks
 
 load_dotenv()
 
+_CACHE_MODEL_AKTIF = None
 
-def _daftar_model_kandidat():
-    """Mengembalikan urutan model Gemini aktif untuk auto-fallback bila server sedang padat (503/429)."""
-    model_utama = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite").strip()
-    kandidat = [
-        model_utama,
-        "gemini-2.5-flash-lite",
+
+def _temukan_model_aktif(client):
+    """Mengambil daftar model teks Gemini yang benar-benar aktif pada API key saat ini."""
+    global _CACHE_MODEL_AKTIF
+    if _CACHE_MODEL_AKTIF is not None:
+        return list(_CACHE_MODEL_AKTIF)
+
+    ditemukan = []
+    abaikan = (
+        "embedding", "imagen", "veo", "tts", "audio", "aqa",
+        "lyria", "robotics", "computer-use", "image", "live", "tuning",
+    )
+    try:
+        for m in client.models.list():
+            nama_raw = str(getattr(m, "name", "") or "").strip()
+            if not nama_raw:
+                continue
+            nama = nama_raw.split("/")[-1].strip()
+            low = nama.lower()
+
+            if not low.startswith("gemini"):
+                continue
+            if any(kata in low for kata in abaikan):
+                continue
+
+            actions = getattr(m, "supported_actions", None)
+            if actions and "generateContent" not in actions:
+                continue
+
+            ditemukan.append(nama)
+    except Exception:
+        ditemukan = []
+
+    if ditemukan:
+        def _prioritas_model(nm):
+            low = nm.lower()
+            tier = 0 if "flash-lite" in low else (1 if "flash" in low else 2)
+            is_preview = 1 if ("preview" in low or "exp" in low) else 0
+            m_ver = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
+            ver = -float(m_ver.group(1)) if m_ver else 0.0
+            return (tier, ver, is_preview, low)
+
+        ditemukan.sort(key=_prioritas_model)
+        _CACHE_MODEL_AKTIF = list(ditemukan)
+
+    return list(ditemukan)
+
+
+def _daftar_model_kandidat(client=None):
+    """Mengembalikan urutan model Gemini aktif (prioritas hasil deteksi otomatis dari API)."""
+    model_utama = os.getenv("GEMINI_MODEL", "").strip()
+    dinamis = []
+
+    if client is None and genai is not None:
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if api_key:
+            try:
+                client = genai.Client(api_key=api_key)
+            except Exception:
+                client = None
+
+    if client is not None:
+        dinamis = _temukan_model_aktif(client)
+
+    kandidat = []
+    # Pakai GEMINI_MODEL hanya jika terdaftar di daftar aktif (atau jika list API kosong)
+    if model_utama and (not dinamis or model_utama in dinamis):
+        kandidat.append(model_utama)
+
+    kandidat.extend(dinamis)
+    kandidat.extend([
+        "gemini-3.5-flash-lite",
+        "gemini-3-flash-preview",
         "gemini-2.5-flash",
-        "gemini-flash-lite-latest",
         "gemini-flash-latest",
-    ]
+    ])
+
     unik = []
     for m in kandidat:
         if m and m not in unik:
             unik.append(m)
-    return unik
+    return unik[:6]
 
 
 def cek_status_gemini():
@@ -85,7 +154,7 @@ def bangun_quick_prompts(data, advisori=None):
 def kirim_pesan_gemini(pesan_user, data, advisori=None, riwayat_sebelumnya=None):
     """
     Mengirim percakapan teranonimisasi (tanpa Nama & NIM) ke Gemini API dengan
-    auto-fallback multi-model dan pengaman ganda istilah resmi Prodi.
+    deteksi model aktif otomatis dan pengaman ganda istilah resmi Prodi.
     """
     siap, pesan_status = cek_status_gemini()
     if not siap:
@@ -151,9 +220,10 @@ PROFIL AKADEMIK MAHASISWA (TERANONIMISASI):
 
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     client = genai.Client(api_key=api_key)
+    kandidat_model = _daftar_model_kandidat(client=client)
     err_detail = []
 
-    for model_name in _daftar_model_kandidat():
+    for model_name in kandidat_model:
         try:
             response = client.models.generate_content(
                 model=model_name,
@@ -170,11 +240,11 @@ PROFIL AKADEMIK MAHASISWA (TERANONIMISASI):
                 return {"sukses": True, "balasan": teks_bersih, "model": model_name}
         except Exception as e:
             err_str = str(e)
-            err_detail.append(f"{model_name}: {err_str[:90]}")
+            err_detail.append(f"{model_name}: {err_str[:80]}")
             if "API_KEY_INVALID" in err_str or "401" in err_str or "403" in err_str:
                 return {
                     "sukses": False,
-                    "pesan": "API Key Gemini tidak valid atau ditolak. Periksa kembali GEMINI_API_KEY di Environment Variables Vercel.",
+                    "pesan": "API Key Gemini tidak valid atau ditolak. Buat ulang key baru di Google AI Studio lalu perbarui GEMINI_API_KEY di Vercel.",
                 }
             continue
 
@@ -184,6 +254,6 @@ PROFIL AKADEMIK MAHASISWA (TERANONIMISASI):
     elif "503" in gabung_err or "UNAVAILABLE" in gabung_err:
         pesan_err = "Server Gemini API sedang padat sementara pada semua model cadangan. Coba kirim ulang beberapa detik lagi."
     else:
-        pesan_err = f"Asisten AI gagal merespons ({gabung_err[:240]})."
+        pesan_err = f"Asisten AI gagal merespons (Dicoba: {', '.join(kandidat_model)} -> {gabung_err[:200]})."
 
     return {"sukses": False, "pesan": pesan_err}
